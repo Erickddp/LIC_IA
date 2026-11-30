@@ -7,7 +7,7 @@ Cada app explica, mientras se usa, qué código se ejecuta y por qué.
 
 | Carpeta | Proyecto | Materia | Estado |
 |---|---|---|---|
-| `poo/` | MiniBanco POO | Programación orientada a objetos | Fase 3 de 6 |
+| `poo/` | MiniBanco POO | Programación orientada a objetos | Fase 4 de 6 |
 
 ## MiniBanco POO
 
@@ -19,7 +19,7 @@ Cada app explica, mientras se usa, qué código se ejecuta y por qué.
 | 1 | Clases, objetos y métodos | `poo/java/fase1/` | Lista |
 | 2 | Construcción y alteración de objetos: constructores sobrecargados, `this`, `private`, getters y setter | `poo/java/fase2/` | Lista |
 | 3 | Control de flujo y entrada por consola: `if`/`else if`/`else`, `switch`, `while`, `do-while`, `for` y `Scanner` | `poo/java/fase3/` | Lista |
-| 4 | Arreglos | — | Pendiente |
+| 4 | Arreglos: historial con `double[]`, redimensión con `System.arraycopy`, `Cuenta[]`, matriz `double[12][2]` y `ArrayIndexOutOfBoundsException` | `poo/java/fase4/` (salida real en `salida.txt`) | Lista |
 | 5 | Herencia y polimorfismo | — | Pendiente |
 | 6 | Excepciones e hilos | — | Pendiente |
 

@@ -1,0 +1,41 @@
+MiniBanco POO - Fase 4
+
+1 Crear | 2 Depositar | 3 Retirar | 4 Historial | 5 Por mes | 6 Cartera | 7 Casilla +10 | 8 Demo | 9 Salir
+Opción: --- Demo de arreglos ---
+Cartera recién creada:
+  cartera[0] = null
+  cartera[1] = null
+  cartera[2] = null
+Después de dos new:
+  cartera[0] = Rick $0.0
+  cartera[1] = Ana $0.0
+  cartera[2] = null
+Casillas: 5, usadas: 5
+Historial lleno: de 5 a 10 casillas.
+Casillas: 10, usadas: 7
+Historial: 7 de 10 casillas usadas
+  [0] 100.0
+  [1] 250.0
+  [2] 80.0
+  [3] 500.0
+  [4] 60.0
+  [5] -40.0
+  [6] 30.0
+Suma con for-each: 980.0
+Mes | Depósitos | Retiros
+1 | 350.0 | 0.0
+2 | 80.0 | 0.0
+3 | 560.0 | 40.0
+4 | 30.0 | 0.0
+5 | 0.0 | 0.0
+6 | 0.0 | 0.0
+7 | 0.0 | 0.0
+8 | 0.0 | 0.0
+9 | 0.0 | 0.0
+10 | 0.0 | 0.0
+11 | 0.0 | 0.0
+12 | 0.0 | 0.0
+Error de la JVM: Index 17 out of bounds for length 10
+
+1 Crear | 2 Depositar | 3 Retirar | 4 Historial | 5 Por mes | 6 Cartera | 7 Casilla +10 | 8 Demo | 9 Salir
+Opción: Gracias por usar MiniBanco. ¡Hasta pronto!

@@ -140,6 +140,45 @@ button code,label code{font:600 .88em "IBM Plex Mono",monospace}
 .tabla th{color:var(--muted);font-weight:600}
 .tabla th:first-child,.tabla td:first-child{text-align:center}
 
+
+/* Fases 4-6: arreglos, pestañas de archivos, líneas de tiempo */
+.filetabs{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 8px}
+.filetabs button{width:auto;margin:0;padding:4px 10px;font:600 .78rem "IBM Plex Mono",monospace;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px}
+.filetabs button.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filetabs button.dot::after{content:" ●";color:#F4C95D}
+.arr{display:flex;flex-wrap:wrap;gap:4px;padding:8px 10px}
+.cell{border:1px solid var(--line);border-radius:4px;min-width:3.4em;text-align:center;font:.78rem "IBM Plex Mono",monospace;padding:2px 4px;background:var(--paper)}
+.cell small{display:block;color:var(--muted);font-size:.68rem}
+.cell.used{border-color:var(--vault);background:color-mix(in srgb,var(--vault) 14%,transparent);font-weight:600}
+.cell.free{opacity:.55}
+.cell.nul{color:var(--danger);border-style:dashed}
+.cell.new{animation:flash 1.4s ease-out}
+.cell.out{border-color:var(--danger);color:var(--danger)}
+.arrbox{border:1.5px solid var(--vault);border-radius:8px;overflow:hidden}
+.arrbox .hd{display:flex;justify-content:space-between;gap:8px;background:var(--vault);color:var(--panel);padding:6px 10px;font:600 .82rem "IBM Plex Mono",monospace}
+.arrbox.old{border-style:dashed;opacity:.8}
+.arrbox .cap{font-size:.78rem;color:var(--muted);padding:0 10px 8px}
+.copia{margin:0;padding:6px 10px 8px 26px;font:.8rem "IBM Plex Mono",monospace}
+.copia li{animation:aparece .4s ease-out both}
+@keyframes aparece{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.tl{width:100%;border-collapse:collapse;font-size:.8rem}
+.tl th,.tl td{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left}
+.tl th{background:color-mix(in srgb,var(--line) 45%,transparent);font-weight:600}
+.tl td.a{background:color-mix(in srgb,var(--vault) 12%,transparent)}
+.tl td.b{background:color-mix(in srgb,var(--mint) 12%,transparent)}
+.tl tr.cur td{outline:2px solid #F4C95D;outline-offset:-2px}
+.tl td.blk{color:var(--danger);font-weight:600}
+.tl2{border-collapse:collapse;width:100%;font-size:.84rem;margin:6px 0 10px}
+.tl2 th,.tl2 td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.tl2 th{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.tl2 code{white-space:pre-wrap}
+.tree{font:.82rem/1.5 "IBM Plex Mono",monospace;background:var(--code);color:var(--code-ink);border-radius:8px;padding:10px 12px;overflow:auto;white-space:pre}
+.tree b{color:#F4C95D}
+.lock{font-size:.8rem;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px}
+.lock b{color:var(--vault)}
+.stepbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:720px){.tl2,.tl{font-size:.74rem}}
+
 /* Ruta */
 .ruta{margin-top:28px}
 .ruta ol{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));counter-reset:f}
@@ -252,6 +291,38 @@ footer{margin-top:32px;font-size:.85rem;color:var(--muted);border-top:1px solid 
         <p class="hint">Escriben por ti en la terminal cuando el programa pide la opción. Si aún no hay cuenta, primero crean una.</p>
         <button id="f3Reset" class="alt">Reiniciar programa</button>
       </div>
+
+      <!-- ===== Fase 4 ===== -->
+      <div id="acc4" hidden>
+        <label for="f4Tit">Titular (String)</label>
+        <input id="f4Tit" maxlength="20" value="Rick" autocomplete="off">
+        <button id="f4Crear">Crear cuenta en la cartera</button>
+        <p class="hint">La cartera tiene 3 casillas. Cada <code>new Cuenta</code> llena una.</p>
+
+        <hr class="sep">
+        <label for="f4Sel">Cuenta de la cartera</label>
+        <select id="f4Sel" disabled><option>Primero crea una cuenta</option></select>
+        <div class="row2">
+          <div><label for="f4Monto">Monto (double)</label><input id="f4Monto" type="number" step="0.01" value="100" inputmode="decimal"></div>
+          <div><label for="f4MesSel">Mes (1 a 12)</label><select id="f4MesSel"></select></div>
+        </div>
+        <div class="row2">
+          <button id="f4Dep" disabled>Depositar</button>
+          <button id="f4Ret" class="alt" disabled>Retirar</button>
+        </div>
+        <button id="f4Llenar" class="alt" disabled>Llenar el historial hasta redimensionar</button>
+
+        <hr class="sep">
+        <label>Recorrer los arreglos</label>
+        <button id="f4Hist" class="alt" disabled><code>imprimirHistorial()</code> con for</button>
+        <button id="f4Sum" class="alt" disabled><code>sumarMovimientos()</code> con for-each</button>
+        <button id="f4PorMes" class="alt" disabled><code>imprimirPorMes()</code> con for anidado</button>
+
+        <hr class="sep">
+        <label>Experimento</label>
+        <button id="f4Lejano" class="risk" disabled>Pedir <code>movimientos[total + 10]</code></button>
+        <button id="f4Reset" class="alt">Reiniciar</button>
+      </div>
     </section>
 
     <!-- Código -->
@@ -259,6 +330,7 @@ footer{margin-top:32px;font-size:.85rem;color:var(--muted);border-top:1px solid 
       <h2 id="h-code">El código<small>Resaltado: lo que se acaba de ejecutar</small></h2>
       <div class="leyenda" id="leyenda" hidden></div>
       <div class="codewin"><div class="tab" id="tabMain">MiniBanco.java · método main</div><pre id="mainCode"></pre></div>
+      <div class="filetabs" id="fileTabs" hidden></div>
       <div class="codewin"><div class="tab" id="tabClass">Cuenta.java · la clase (el molde)</div><pre id="classCode"></pre></div>
     </section>
 
@@ -1482,12 +1554,514 @@ public class MiniBanco
   })();
 
   /* =====================================================================
+     Utilidades compartidas por las fases 4, 5 y 6 (simulación por clics).
+     makeCK arma la ventana de MiniBanco.java (lo que tus clics escriben),
+     las pestañas de archivos Java reales y el resaltado de líneas.
+     ===================================================================== */
+  const n1 = i => i+1;
+  const rg = a => a.length===1 ? ''+n1(a[0]) : n1(a[0])+'–'+n1(a[a.length-1]);
+  const lista = a => a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+  const upto = (a, b) => { const r = []; for(let i=a;i<=b;i++) r.push(i); return r; };
+  function makeCK(cfg){
+    const hdr = cfg.head;
+    const ck = {body:[], hot:[], err:null, file:cfg.order[0], hl:{}};
+    ck.start = lines => { ck.body = []; ck.hot = []; ck.err = null; ck.hl = {}; ck.file = cfg.order[0]; if(lines) ck.add(lines); };
+    ck.add = lines => { ck.err = null; ck.hot = []; lines.forEach(l=>{ if(l!=='') ck.hot.push(hdr.length+ck.body.length); ck.body.push(l==='' ? '' : '        '+l); }); };
+    ck.clear = () => { ck.hl = {}; };
+    ck.hi = (name, on, alt, err) => { const h = ck.hl[name] || (ck.hl[name] = {on:[], alt:[], err:[]}); h.on.push(...(on||[])); h.alt.push(...(alt||[])); h.err.push(...(err||[])); };
+    ck.show = name => { ck.file = name; };
+    ck.lineNo = () => hdr.length + ck.body.length + 1;
+    function paintClass(){
+      const L = cfg.files[ck.file], h = ck.hl[ck.file] || {on:[], alt:[], err:[]};
+      paint('classCode', codeHTML(L, i => h.err.includes(i) ? 'err' : h.on.includes(i) ? 'on' : h.alt.includes(i) ? 'on2' : ''));
+      $('tabClass').textContent = ck.file + '.java' + (cfg.rotulo && cfg.rotulo[ck.file] ? ' · ' + cfg.rotulo[ck.file] : '');
+      $('fileTabs').innerHTML = cfg.order.map(n=>'<button type="button" class="ft'+(n===ck.file?' sel':'')+(ck.hl[n]?' dot':'')+'" data-n="'+n+'">'+n+'</button>').join('');
+      $('fileTabs').querySelectorAll('button').forEach(b => { b.onclick = () => { ck.file = b.dataset.n; paintClass(); }; });
+    }
+    ck.paint = () => {
+      const file = hdr.concat(ck.body, ck.err ? ['        '+ck.err] : [], cfg.tail);
+      const errI = ck.err ? hdr.length+ck.body.length : -1;
+      paint('mainCode', codeHTML(file, i => i===errI ? 'err' : ck.hot.includes(i) ? 'on' : ''));
+      paintClass();
+    };
+    return ck;
+  }
+  // Mensaje de javac tal cual: archivo:línea: error: ..., la línea, el ^ y detalles
+  function javacError(archivo, num, lineText, msg, caretCol, extra){
+    out(archivo+':'+num+': error: '+msg, 'err');
+    out(lineText, 'err');
+    out(' '.repeat(caretCol)+'^', 'err');
+    (extra||[]).forEach(t=>out(t,'err'));
+    out('1 error', 'err');
+  }
+
+  /* =====================================================================
+     FASE 4 · Arreglos
+     CL4 es idéntico a poo/java/fase4/Cuenta.java
+     ===================================================================== */
+  const F4 = (function(){
+  const CL = String.raw`/**
+ * MiniBanco POO - Fase 4: arreglos
+ * Cada cuenta guarda su historial en un arreglo que crece cuando se llena
+ * y una matriz de meses con lo depositado y lo retirado.
+ *
+ * @author Erick Domínguez Del Prado
+ * @version Fase 4 - noviembre 2026
+ */
+public class Cuenta
+{
+    // Atributos privados: el estado de cada objeto
+    private String titular;
+    private int numero;
+    private double saldo;
+
+    // Historial: depósito positivo, retiro negativo.
+    // movimientos.length son las casillas que EXISTEN; totalMovimientos, las que están USADAS.
+    private double[] movimientos = new double[5];
+    private int totalMovimientos;
+    // porMes[mes - 1][0] = depositado en ese mes, porMes[mes - 1][1] = retirado en ese mes
+    private double[][] porMes = new double[12][2];
+
+    // Constructor de 2 parámetros: la cuenta nace con saldo 0
+    public Cuenta(String titular, int numero)
+    {
+        this.titular = titular;
+        this.numero = numero;
+        this.saldo = 0;
+    }
+
+    // Constructor de 3 parámetros: reutiliza el de 2 con this(...)
+    public Cuenta(String titular, int numero, double saldoInicial)
+    {
+        this(titular, numero);
+        this.saldo = saldoInicial;
+    }
+
+    // Getters: leer el estado sin poder cambiarlo
+    public String getTitular()
+    {
+        return titular;
+    }
+
+    public int getNumero()
+    {
+        return numero;
+    }
+
+    public double getSaldo()
+    {
+        return saldo;
+    }
+
+    public int getTotalMovimientos()
+    {
+        return totalMovimientos;
+    }
+
+    public int getCapacidad()
+    {
+        return movimientos.length;
+    }
+
+    // Setter solo del titular: numero y saldo no tienen setter
+    public void setTitular(String titular)
+    {
+        this.titular = titular;
+    }
+
+    // Solo acepta montos positivos. mes va de 1 a 12. Regresa true si se aplicó.
+    public boolean depositar(double monto, int mes)
+    {
+        if (monto > 0)
+        {
+            saldo = saldo + monto;
+            registrar(monto, mes);
+            return true;
+        }
+        else
+        {
+            System.out.println("Monto inválido: el depósito debe ser mayor que 0.");
+            return false;
+        }
+    }
+
+    // Tres caminos: monto inválido, fondos insuficientes o retiro aplicado.
+    public boolean retirar(double monto, int mes)
+    {
+        if (monto <= 0)
+        {
+            System.out.println("Monto inválido: el retiro debe ser mayor que 0.");
+            return false;
+        }
+        else if (monto > saldo)
+        {
+            System.out.println("Fondos insuficientes. Tu saldo es $" + saldo);
+            return false;
+        }
+        else
+        {
+            saldo = saldo - monto;
+            registrar(-monto, mes);
+            return true;
+        }
+    }
+
+    // Anota el movimiento en el historial y en la matriz por mes.
+    private void registrar(double monto, int mes)
+    {
+        if (totalMovimientos == movimientos.length)
+        {
+            redimensionar();
+        }
+        movimientos[totalMovimientos] = monto;
+        totalMovimientos++;
+        if (monto > 0)
+        {
+            porMes[mes - 1][0] = porMes[mes - 1][0] + monto;
+        }
+        else
+        {
+            porMes[mes - 1][1] = porMes[mes - 1][1] - monto;
+        }
+    }
+
+    // Un arreglo no crece: se crea otro del doble y se copian las casillas.
+    private void redimensionar()
+    {
+        double[] nuevo = new double[movimientos.length * 2];
+        System.arraycopy(movimientos, 0, nuevo, 0, totalMovimientos);
+        System.out.println("Historial lleno: de " + movimientos.length + " a " + nuevo.length + " casillas.");
+        movimientos = nuevo;
+    }
+
+    // for con contador: solo recorre las casillas USADAS.
+    public void imprimirHistorial()
+    {
+        System.out.println("Historial: " + totalMovimientos + " de " + movimientos.length + " casillas usadas");
+        for (int i = 0; i < totalMovimientos; i++)
+        {
+            System.out.println("  [" + i + "] " + movimientos[i]);
+        }
+    }
+
+    // for-each: recorre TODAS las casillas (length), usadas o no. Las libres valen 0.0.
+    public double sumarMovimientos()
+    {
+        double suma = 0;
+        for (double m : movimientos)
+        {
+            suma = suma + m;
+        }
+        return suma;
+    }
+
+    // Matriz: un for por filas (meses) y otro anidado por columnas (depósitos, retiros).
+    public void imprimirPorMes()
+    {
+        System.out.println("Mes | Depósitos | Retiros");
+        for (int mes = 0; mes < porMes.length; mes++)
+        {
+            String fila = "" + (mes + 1);
+            for (int col = 0; col < porMes[mes].length; col++)
+            {
+                fila = fila + " | " + porMes[mes][col];
+            }
+            System.out.println(fila);
+        }
+    }
+
+    // Experimento: pide una casilla que no existe y la JVM lanza ArrayIndexOutOfBoundsException.
+    public double movimientoLejano()
+    {
+        return movimientos[totalMovimientos + 10];
+    }
+}`.split('\n');
+  const R = {
+    mov: find(CL,'private double[] movimientos = new double[5];'), tot: find(CL,'private int totalMovimientos;'),
+    pm: find(CL,'private double[][] porMes = new double[12][2];'),
+    c2: block(CL,'public Cuenta(String titular, int numero)'),
+    dep: find(CL,'public boolean depositar(double monto, int mes)'), depIf: find(CL,'if (monto > 0)'),
+    depSum: find(CL,'saldo = saldo + monto;'), depReg: find(CL,'registrar(monto, mes);'),
+    depMsg: find(CL,'System.out.println("Monto inválido: el depósito debe ser mayor que 0.");'),
+    ret: find(CL,'public boolean retirar(double monto, int mes)'), r1: find(CL,'if (monto <= 0)'),
+    r1Msg: find(CL,'System.out.println("Monto inválido: el retiro debe ser mayor que 0.");'),
+    r2: find(CL,'else if (monto > saldo)'), r2Msg: find(CL,'System.out.println("Fondos insuficientes. Tu saldo es $" + saldo);'),
+    rRes: find(CL,'saldo = saldo - monto;'), rReg: find(CL,'registrar(-monto, mes);'),
+    reg: find(CL,'private void registrar(double monto, int mes)'), regIf: find(CL,'if (totalMovimientos == movimientos.length)'),
+    regCall: find(CL,'redimensionar();'), regAsig: find(CL,'movimientos[totalMovimientos] = monto;'), regInc: find(CL,'totalMovimientos++;'),
+    pmIf: find(CL,'if (monto > 0)', find(CL,'private void registrar(double monto, int mes)')),
+    pmDep: find(CL,'porMes[mes - 1][0] = porMes[mes - 1][0] + monto;'), pmRet: find(CL,'porMes[mes - 1][1] = porMes[mes - 1][1] - monto;'),
+    red: find(CL,'private void redimensionar()'), redNew: find(CL,'double[] nuevo = new double[movimientos.length * 2];'),
+    redCopy: find(CL,'System.arraycopy(movimientos, 0, nuevo, 0, totalMovimientos);'), redSet: find(CL,'movimientos = nuevo;'),
+    redOut: find(CL,'System.out.println("Historial lleno: de " + movimientos.length + " a " + nuevo.length + " casillas.");'),
+    hist: find(CL,'public void imprimirHistorial()'), hHead: find(CL,'System.out.println("Historial: " + totalMovimientos + " de " + movimientos.length + " casillas usadas");'),
+    hFor: find(CL,'for (int i = 0; i < totalMovimientos; i++)'), hOut: find(CL,'System.out.println("  [" + i + "] " + movimientos[i]);'),
+    sum: find(CL,'public double sumarMovimientos()'), sInit: find(CL,'double suma = 0;'), sFor: find(CL,'for (double m : movimientos)'),
+    sAdd: find(CL,'suma = suma + m;'), sRet: find(CL,'return suma;'),
+    mes: find(CL,'public void imprimirPorMes()'), mHead: find(CL,'System.out.println("Mes | Depósitos | Retiros");'),
+    mFor: find(CL,'for (int mes = 0; mes < porMes.length; mes++)'), mFila: find(CL,'String fila = "" + (mes + 1);'),
+    mFor2: find(CL,'for (int col = 0; col < porMes[mes].length; col++)'), mAdd: find(CL,'fila = fila + " | " + porMes[mes][col];'),
+    mOut: find(CL,'System.out.println(fila);'),
+    lej: find(CL,'public double movimientoLejano()'), lejRet: find(CL,'return movimientos[totalMovimientos + 10];')
+  };
+  R.depT = find(CL,'return true;', R.depReg); R.depF = find(CL,'return false;', R.depMsg);
+  R.r1F = find(CL,'return false;', R.r1Msg); R.r2F = find(CL,'return false;', R.r2Msg); R.rT = find(CL,'return true;', R.rReg);
+  R.attrs = [find(CL,'private String titular;'), find(CL,'private int numero;'), find(CL,'private double saldo;')];
+  const HEAD = ['public class MiniBanco','{','    public static void main(String[] args)','    {','        System.out.println("MiniBanco POO - Fase 4");'];
+  const ck = makeCK({head:HEAD, tail:['    }','}'], files:{Cuenta:CL}, order:['Cuenta']});
+  const explain = makeExplain();
+  const MAXC = 3;
+  let slots, carHash, flash, resize, vistos;
+
+  const objs = () => slots.filter(Boolean);
+  const idx = () => +$('f4Sel').value;
+  const cur = () => slots[idx()];
+  const mes = () => +$('f4MesSel').value;
+  const cell = (i, v, cls) => '<div class="cell '+cls+'"><small>'+i+'</small>'+jDouble(v)+'</div>';
+  const arrCells = (cells, tot, nuevoIdx) => '<div class="arr">'+cells.map((v,i)=>cell(i, v, (i<tot?'used':'free')+(i===nuevoIdx?' new':''))).join('')+'</div>';
+
+  function render(){
+    ck.paint();
+    let h = '<div class="vars"><div class="vh">Variables en main</div><div class="var"><span class="vt">Cuenta[]</span><b>cartera</b><span class="vv">→ @'+carHash+'</span></div></div>';
+    h += '<div class="arrbox"><div class="hd"><span>Cuenta[] @'+carHash+'</span><span>length = '+slots.length+'</span></div><div class="arr">'+
+      slots.map((o,i)=> o ? '<div class="cell used'+(flash.slot===i?' new':'')+'"><small>['+i+']</small>→ @'+o.hash+'</div>' : '<div class="cell nul'+(flash.slot===i?' new':'')+'"><small>['+i+']</small>null</div>').join('')+'</div>'+
+      '<div class="cap">'+(objs().length ? objs().length+' de '+slots.length+' casillas apuntan a un objeto.' : 'Las 3 casillas están en <b>null</b>: todavía no existe ninguna Cuenta, solo el arreglo que las guardará.')+'</div></div>';
+    const sel = cur(), rs = resize && resize.fresh ? resize : null;
+    h += objs().map(o=>{
+      const f = k => (flash.o===o && flash.f.includes(k)) ? ' class="flash"' : '';
+      return '<div class="obj'+(o===sel?' sel':'')+'"><div class="hd"><span>Cuenta @'+o.hash+'</span><span>← cartera['+slots.indexOf(o)+']</span></div><table>'+
+        '<tr'+f('titular')+'><td class="t">String</td><td>titular</td><td class="v">"'+esc(o.titular)+'"</td></tr>'+
+        '<tr'+f('saldo')+'><td class="t">double</td><td>saldo</td><td class="v">'+jDouble(o.saldo)+'</td></tr>'+
+        '<tr'+f('mov')+'><td class="t">double[]</td><td>movimientos</td><td class="v">→ @'+o.mh+'</td></tr>'+
+        '<tr'+f('tot')+'><td class="t">int</td><td>totalMovimientos</td><td class="v">'+o.tot+'</td></tr>'+
+        '<tr><td class="t">double[][]</td><td>porMes</td><td class="v">→ @'+o.ph+'</td></tr></table></div>';
+    }).join('');
+    if(sel){
+      if(rs && rs.o===sel){
+        const r = rs;
+        h += '<div class="arrbox old"><div class="hd"><span>Arreglo viejo double[] @'+r.oldH+'</span><span>length = '+r.oldCells.length+'</span></div>'+arrCells(r.oldCells, r.oldCells.length)+
+          '<div class="cap">Ya nadie lo usará: quedará sin referencias y el recolector de basura lo libera.</div></div>';
+        h += '<div class="arrbox"><div class="hd"><span>Arreglo nuevo double[] @'+sel.mh+'</span><span>length = '+sel.cells.length+'</span></div>'+arrCells(sel.cells, sel.tot, sel.tot-1)+
+          '<div class="cap">Se creó con <b>new double[length * 2]</b> y las casillas arrancaron en 0.0. Después llegó la copia y el movimiento nuevo.</div>'+
+          '<ol class="copia" start="0">'+r.oldCells.map((v,i)=>'<li style="animation-delay:'+(i*0.3)+'s">nuevo['+i+'] ← viejo['+i+'] = '+jDouble(v)+'</li>').join('')+'</ol></div>';
+      } else {
+        h += '<div class="arrbox"><div class="hd"><span>movimientos @'+sel.mh+'</span><span>length = '+sel.cells.length+' · usadas = '+sel.tot+'</span></div>'+arrCells(sel.cells, sel.tot, flash.o===sel && flash.f.includes('cell') ? sel.tot-1 : -1)+
+          '<div class="cap">Azul = casillas usadas (índices 0 a '+(sel.tot-1<0?'—':sel.tot-1)+'). Gris = existen, pero libres: valen 0.0 por defecto.</div></div>';
+      }
+      h += '<div class="tabla"><div class="vh">porMes @'+sel.ph+' · double[12][2]</div><table><tr><th>mes</th><th>[0] depósitos</th><th>[1] retiros</th></tr>'+
+        sel.pm.map((f,i)=>'<tr'+(flash.o===sel&&flash.mes===i?' class="flash"':'')+'><td>'+(i+1)+'</td><td>'+jDouble(f[0])+'</td><td>'+jDouble(f[1])+'</td></tr>').join('')+'</table></div>';
+    }
+    $('heap').innerHTML = h;
+
+    const s = $('f4Sel');
+    if(objs().length){
+      const c0 = s.value;
+      s.innerHTML = slots.map((o,i)=> o ? '<option value="'+i+'">cartera['+i+'] · '+esc(o.titular)+'</option>' : '').join('');
+      s.value = slots[+c0] ? c0 : String(slots.lastIndexOf(objs()[objs().length-1]));
+    } else s.innerHTML = '<option>Primero crea una cuenta</option>';
+    const none = !objs().length;
+    ['f4Sel','f4Dep','f4Ret','f4Llenar','f4Hist','f4Sum','f4PorMes','f4Lejano'].forEach(id=>$(id).disabled = none);
+    $('f4Crear').disabled = objs().length>=MAXC;
+    flash = {o:null, f:[], slot:null, mes:null};
+    resize = null;
+  }
+
+  function reset(){
+    slots = [null,null,null]; carHash = hash(); flash = {o:null, f:[], slot:null, mes:null}; resize = null; vistos = {};
+    ck.start(['Cuenta[] cartera = new Cuenta[3];']);
+    explain.reset();
+    $('console').innerHTML=''; out('MiniBanco POO - Fase 4');
+    explain('Fase 4: arreglos',
+      ['Un <b>arreglo</b> es una fila de casillas del <b>mismo tipo</b> y de <b>tamaño fijo</b>, numeradas desde <b>0</b>. Se crea con <b>new</b> y sabe cuántas casillas tiene en su atributo <code>length</code>.',
+       'La línea resaltada, <code>new Cuenta[3]</code>, crea un arreglo de <b>3 casillas</b> para guardar cuentas. Ojo: <b>no crea ninguna Cuenta</b>. Cada casilla es una variable de referencia y arranca en <b>null</b> ("no apunto a nada"), como viste en la fase 3. Mira la memoria: las 3 casillas están vacías.',
+       'Crea cuentas con el botón. Cada <code>new Cuenta</code> llena una casilla; esa cuenta, a su vez, trae dos arreglos adentro: <code>movimientos</code> (su historial) y <code>porMes</code> (una matriz).'],
+      ['Arreglo','new','null','length','Arreglo de objetos']);
+    render();
+  }
+
+  $('f4MesSel').innerHTML = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'].map((m,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+m+'</option>').join('');
+  $('f4MesSel').value = '3';
+
+  $('f4Crear').onclick = () => {
+    const t = limpiaNombre($('f4Tit').value);
+    if(!t){ explain('Falta el titular',['Escribe un nombre (solo letras) para el parámetro <b>titular</b>.'],['String']); render(); return; }
+    const i = slots.indexOf(null);
+    const o = {titular:t, numero:i+1, saldo:0, hash:hash(), mh:hash(), ph:hash(), cells:[0,0,0,0,0], tot:0, pm:Array.from({length:12},()=>[0,0])};
+    slots[i] = o;
+    ck.add(['', 'cartera['+i+'] = new Cuenta("'+t+'", '+(i+1)+');']);
+    ck.clear(); ck.hi('Cuenta', R.c2.concat([R.mov, R.tot, R.pm]), R.attrs); ck.show('Cuenta');
+    flash = {o, f:['titular','saldo','mov','tot'], slot:i, mes:null};
+    $('f4Sel').innerHTML = '<option value="'+i+'"></option>'; $('f4Sel').value = String(i);
+    explain('cartera['+i+'] = new Cuenta(...): la casilla deja de ser null',
+      ['El <b>new Cuenta</b> creó el objeto y su referencia quedó guardada en la casilla <b>cartera['+i+']</b>. Una casilla de un arreglo se usa igual que una variable: <code>cartera['+i+'].getSaldo()</code> es "la cuenta que está en la casilla '+i+'".',
+       'Antes de correr el constructor, Java ejecuta los <b>inicializadores de los atributos</b> (líneas '+n1(R.mov)+', '+n1(R.tot)+' y '+n1(R.pm)+', en azul y amarillo): <code>new double[5]</code> crea el historial con 5 casillas en <b>0.0</b> (el valor por defecto de double), <code>totalMovimientos</code> arranca en <b>0</b> y <code>new double[12][2]</code> crea la matriz de los meses.',
+       'Cada cuenta tiene <b>sus propios arreglos</b>: mira en la memoria que cada objeto apunta a su @arreglo. Si borraras la referencia de la casilla (<code>cartera['+i+'] = null</code>), el objeto y sus arreglos quedarían sin dueño.'],
+      ['Arreglo de objetos','new','Valores por defecto','Constructor'].concat(slots.indexOf(null)<0?['Cartera llena']:[]));
+    render();
+  };
+
+  // Aplica un movimiento (deposito o retiro) al modelo y regresa lo ocurrido
+  function mueve(o, signo, monto, m){
+    const ev = {valido:true, resize:false, fondos:true};
+    if(!(monto>0)) { ev.valido=false; return ev; }
+    if(signo<0 && monto>o.saldo){ ev.fondos=false; return ev; }
+    o.saldo = o.saldo + signo*monto;
+    if(o.tot===o.cells.length){
+      ev.resize = true; resize = {o, oldH:o.mh, oldCells:o.cells.slice(), fresh:true};
+      const nuevo = o.cells.concat(new Array(o.cells.length).fill(0)); o.cells = nuevo; o.mh = hash();
+    }
+    o.cells[o.tot] = signo*monto; o.tot++;
+    if(signo>0) o.pm[m-1][0] += monto; else o.pm[m-1][1] += monto;
+    return ev;
+  }
+  const nomMes = m => ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m-1];
+
+  function textoRegistro(o, signo, monto, m, ev, antes){
+    const k = o.tot-1, cap = o.cells.length;
+    const p = [];
+    p.push('<code>registrar('+jDouble(signo*monto)+', '+m+')</code> es <b>private</b>: solo la clase Cuenta lo llama, siempre después de cambiar el saldo. Hace tres cosas.');
+    p.push('<ol><li><b>¿Está lleno?</b> <code>totalMovimientos == movimientos.length</code> → <code>'+antes.tot+' == '+antes.cap+'</code> es <b>'+ev.resize+'</b>.'+(ev.resize?' Sí: llama a <code>redimensionar()</code> (mira el bloque azul de abajo).':' No, todavía hay casillas libres.')+'</li>'+
+      '<li><b>Guardar.</b> <code>movimientos[totalMovimientos] = monto</code> escribe en la casilla <b>'+k+'</b> (la primera libre) y <code>totalMovimientos++</code> lo sube a <b>'+o.tot+'</b>. Depósito = número positivo, retiro = negativo.</li>'+
+      '<li><b>Matriz.</b> <code>porMes['+(m-1)+']['+(signo>0?0:1)+']</code> acumula en la fila del mes ('+m+' − 1, porque los índices empiezan en 0), columna '+(signo>0?'0 (depósitos)':'1 (retiros)')+'. Ese mes lleva '+jDouble(o.pm[m-1][signo>0?0:1])+'.</li></ol>');
+    p.push('<b>length frente a casillas usadas:</b> <code>movimientos.length</code> = <b>'+cap+'</b> son las casillas que <i>existen</i>; <code>totalMovimientos</code> = <b>'+o.tot+'</b> son las que ya <i>tienen un movimiento</i>. Un arreglo no sabe cuántas casillas usas: ese conteo lo llevamos nosotros con una variable aparte.');
+    return p;
+  }
+  function movimiento(signo){
+    const o = cur(), i = idx(), m = mes(), monto = parseFloat($('f4Monto').value);
+    if(!isFinite(monto)){ explain('Monto inválido',['El parámetro <b>monto</b> es de tipo <b>double</b>: necesita un número.'],['double']); render(); return; }
+    const antes = {tot:o.tot, cap:o.cells.length};
+    const nombre = signo>0 ? 'depositar' : 'retirar';
+    const ev = mueve(o, signo, monto, m);
+    ck.add(['cartera['+i+'].'+nombre+'('+jDouble(monto)+', '+m+');']);
+    ck.clear();
+    const D = signo>0 ? {m:R.dep, if1:R.depIf} : {m:R.ret, if1:R.r1};
+    if(!ev.valido){
+      const msg = signo>0 ? 'Monto inválido: el depósito debe ser mayor que 0.' : 'Monto inválido: el retiro debe ser mayor que 0.';
+      out(msg);
+      ck.hi('Cuenta', signo>0 ? [R.dep, R.depIf, R.depMsg, R.depF] : [R.ret, R.r1, R.r1Msg, R.r1F]);
+      explain(nombre+' con monto inválido: no se registra nada',
+        ['<code>monto &gt; 0</code> es false, así que el método imprimió el aviso y regresó false <b>sin llamar a registrar</b>. El historial no cambió: sigue con '+o.tot+' de '+o.cells.length+' casillas usadas.','Las validaciones de la fase 3 protegen también a los arreglos: un monto inválido no gasta una casilla.'],
+        ['if / else','Validación']);
+    } else if(!ev.fondos){
+      out('Fondos insuficientes. Tu saldo es $'+jDouble(o.saldo));
+      ck.hi('Cuenta', [R.ret, R.r1, R.r2, R.r2Msg, R.r2F]);
+      explain('Retiro rechazado: fondos insuficientes',
+        ['<code>monto &gt; saldo</code> ('+jDouble(monto)+' &gt; '+jDouble(o.saldo)+') es true: se imprime el aviso y el método regresa false. Tampoco se registra nada en el historial.'],
+        ['else if','Validación']);
+    } else {
+      ck.hi('Cuenta', signo>0 ? [R.dep, R.depIf, R.depSum, R.depReg, R.depT] : [R.ret, R.r1, R.r2, R.rRes, R.rReg, R.rT],
+        [R.reg, R.regIf, R.regAsig, R.regInc, R.pmIf, signo>0?R.pmDep:R.pmRet].concat(ev.resize?[R.regCall]:[]));
+      flash = {o, f:['saldo','tot','cell'].concat(ev.resize?['mov']:[]), slot:null, mes:m-1};
+      const body = ['<code>cartera['+i+'].'+nombre+'('+jDouble(monto)+', '+m+')</code>: el saldo pasó a <b>'+jDouble(o.saldo)+'</b> y luego llamó a <code>registrar</code> (en azul).'].concat(textoRegistro(o, signo, monto, m, ev, antes));
+      if(ev.resize){
+        ck.hi('Cuenta', [R.red, R.redNew, R.redCopy, R.redOut, R.redSet]);
+        body.push('<b>Un arreglo no puede crecer.</b> Su tamaño se fija al hacer new. Para "agrandarlo" <code>redimensionar()</code> hace esto: (1) <code>new double[movimientos.length * 2]</code> crea <b>otro</b> arreglo del doble ('+antes.cap*2+' casillas, todas en 0.0); (2) <code>System.arraycopy(movimientos, 0, nuevo, 0, totalMovimientos)</code> copia las '+antes.tot+' casillas usadas del viejo al nuevo, empezando en la casilla 0 de cada uno (origen, posición, destino, posición, cuántas); (3) <code>movimientos = nuevo</code> hace que el atributo apunte al arreglo nuevo. El viejo queda sin referencias. Abajo, la copia casilla por casilla.');
+        out('Historial lleno: de '+antes.cap+' a '+antes.cap*2+' casillas.');
+      }
+      explain(ev.resize ? 'El historial se llenó: redimensión y copia' : (signo>0?'Depósito':'Retiro')+' guardado en el arreglo', body,
+        ev.resize ? ['Arreglo','new double[length*2]','System.arraycopy','Redimensión','length vs usadas'] : ['Arreglo','Índice','Matriz','length vs usadas','private']);
+    }
+    ck.show('Cuenta');
+    render();
+  }
+  $('f4Dep').onclick = () => movimiento(1);
+  $('f4Ret').onclick = () => movimiento(-1);
+
+  $('f4Llenar').onclick = () => {
+    const o = cur(), i = idx(), m = mes();
+    const n = o.cells.length - o.tot + 1;
+    const antes = {tot:o.tot, cap:o.cells.length};
+    let ev;
+    for(let k=0;k<n;k++){ ev = mueve(o, 1, 10, m); }
+    ck.add(['for (int k = 1; k <= '+n+'; k++)','{','    cartera['+i+'].depositar(10.0, '+m+');','}']);
+    ck.hot = [ck.hot[0], ck.hot[2]];
+    ck.clear(); ck.hi('Cuenta', [R.dep, R.depIf, R.depSum, R.depReg, R.depT], [R.reg, R.regIf, R.regCall, R.regAsig, R.regInc, R.red, R.redNew, R.redCopy, R.redOut, R.redSet]); ck.show('Cuenta');
+    flash = {o, f:['saldo','tot','mov','cell'], slot:null, mes:m-1};
+    out('Historial lleno: de '+antes.cap+' a '+antes.cap*2+' casillas.');
+    explain('Un for llenó el historial hasta forzar la redimensión',
+      ['El <b>for</b> repitió el depósito de 10.0 unas '+n+' veces: las casillas libres que quedaban ('+(antes.cap-antes.tot)+') más una. Esa última vez, <code>totalMovimientos == movimientos.length</code> fue true y se ejecutó <code>redimensionar()</code>.',
+       'Resultado: <b>length</b> pasó de '+antes.cap+' a '+o.cells.length+', y <b>totalMovimientos</b> vale '+o.tot+'. Abajo está la copia casilla por casilla del arreglo viejo al nuevo.'],
+      ['for','Redimensión','System.arraycopy','length vs usadas']);
+    render();
+  };
+
+  $('f4Hist').onclick = () => {
+    const o = cur(), i = idx();
+    ck.add(['cartera['+i+'].imprimirHistorial();']);
+    out('Historial: '+o.tot+' de '+o.cells.length+' casillas usadas');
+    for(let k=0;k<o.tot;k++) out('  ['+k+'] '+jDouble(o.cells[k]));
+    ck.clear(); ck.hi('Cuenta', [R.hist, R.hHead, R.hFor, R.hOut]); ck.show('Cuenta');
+    explain('Recorrer solo lo usado: for con contador',
+      ['El <b>for</b> tiene tres partes: <code>int i = 0</code> (empieza en la primera casilla), <code>i &lt; totalMovimientos</code> (mientras la casilla esté usada) y <code>i++</code>. Dio <b>'+o.tot+'</b> vueltas e imprimió <code>movimientos[i]</code> en cada una.',
+       '¿Por qué <code>totalMovimientos</code> y no <code>movimientos.length</code>? Porque <b>length</b> vale '+o.cells.length+' y las últimas '+(o.cells.length-o.tot)+' casillas no son movimientos: solo son espacio reservado con 0.0. Si el for llegara hasta length, imprimiría '+(o.cells.length-o.tot)+' "movimientos" falsos de 0.0.',
+       'Regla: <b>length = casillas que existen</b>; <b>totalMovimientos = casillas usadas</b>. El for de un arreglo "a medias" se detiene en las usadas.'],
+      ['for','Índice','length vs usadas']);
+    render();
+  };
+
+  $('f4Sum').onclick = () => {
+    const o = cur(), i = idx();
+    ck.add(['double neto = cartera['+i+'].sumarMovimientos();','System.out.println("Suma con for-each: " + neto);']);
+    const suma = o.cells.reduce((a,v)=>a+v, 0);
+    out('Suma con for-each: '+jDouble(suma));
+    ck.clear(); ck.hi('Cuenta', [R.sum, R.sInit, R.sFor, R.sAdd, R.sRet]); ck.show('Cuenta');
+    explain('for-each: recorrer todo sin usar índices',
+      ['<code>for (double m : movimientos)</code> se lee "para cada double m dentro de movimientos". Java le va dando a <b>m</b> el valor de cada casilla, de la 0 a la última, sin que escribas índice ni condición. Es más corto y no se puede equivocar con los límites.',
+       'Pero <b>recorre length casillas</b>, no solo las usadas: aquí fueron '+o.cells.length+' vueltas, '+(o.cells.length-o.tot)+' de ellas sobre casillas libres. Aquí no estorba porque una casilla libre vale 0.0 y sumar 0.0 no cambia nada. Cuando sí importe cuántas casillas se usan, o necesites el índice, usa el for normal.',
+       'Resultado: '+jDouble(suma)+'. Coincide con el saldo solo porque la cuenta nació en 0 (los movimientos son todo lo que ha pasado).'],
+      ['for-each','length vs usadas','Recorrido de arreglos']);
+    render();
+  };
+
+  $('f4PorMes').onclick = () => {
+    const o = cur(), i = idx();
+    ck.add(['cartera['+i+'].imprimirPorMes();']);
+    out('Mes | Depósitos | Retiros');
+    o.pm.forEach((f,k)=>out((k+1)+' | '+jDouble(f[0])+' | '+jDouble(f[1])));
+    ck.clear(); ck.hi('Cuenta', [R.mes, R.mHead, R.mFor, R.mFila, R.mFor2, R.mAdd, R.mOut]); ck.show('Cuenta');
+    explain('Arreglo multidimensional: for dentro de for',
+      ['<code>double[][] porMes = new double[12][2]</code> es un <b>arreglo de arreglos</b>: 12 filas (los meses) y en cada una un arreglo de 2 casillas (depósitos y retiros). Para llegar a un dato se usan dos índices: <code>porMes[mes][col]</code>. La tabla de la memoria es esa matriz.',
+       'Para recorrerla hacen falta <b>dos for anidados</b>. El de afuera usa <code>porMes.length</code> = 12 (cuántas filas) y baja de fila en fila. El de adentro usa <code>porMes[mes].length</code> = 2 (cuántas columnas tiene <i>esa</i> fila) y arma el renglón. Por cada vuelta del de afuera, el de adentro da todas las suyas: 12 × 2 = 24 lecturas.',
+       'Se imprimen los 12 meses; los que no tienen movimientos salen en 0.0.'],
+      ['Arreglo multidimensional','for anidado','length']);
+    render();
+  };
+
+  $('f4Lejano').onclick = () => {
+    const o = cur(), i = idx(), pedido = o.tot+10, len = o.cells.length;
+    ck.add(['try','{','    System.out.println(cartera['+i+'].movimientoLejano());','}','catch (ArrayIndexOutOfBoundsException e)','{','    System.out.println("Error de la JVM: " + e.getMessage());','}']);
+    ck.hot = [ck.hot[2], ck.hot[6]];
+    const msg = 'Index '+pedido+' out of bounds for length '+len;
+    out('Error de la JVM: '+msg, 'err');
+    ck.clear(); ck.hi('Cuenta', [R.lej], null, [R.lejRet]); ck.show('Cuenta');
+    explain('Experimento: una casilla que no existe',
+      ['<code>movimientos[totalMovimientos + 10]</code> pidió la casilla <b>'+pedido+'</b> ('+o.tot+' + 10). Pero el arreglo tiene <b>length = '+len+'</b>, así que solo existen los índices <b>0 a '+(len-1)+'</b>. La JVM revisa el índice en cada acceso y, al ver que se pasa, lanza <b>ArrayIndexOutOfBoundsException</b>.',
+       'El mensaje real de la JVM (Java 11 en adelante) es: <code>'+msg+'</code>. Dice qué índice pediste y cuántas casillas hay. Un índice negativo también falla: <code>Index -1 out of bounds for length '+len+'</code>.',
+       'Si nadie atrapa la excepción, el programa <b>se detiene</b> y la consola muestra <code>Exception in thread "main" java.lang.ArrayIndexOutOfBoundsException: '+msg+'</code> y debajo la ruta de llamadas: <code>at Cuenta.movimientoLejano(Cuenta.java:'+n1(R.lejRet)+')</code>. Aquí la envolvimos en <b>try / catch</b> solo para que el programa siga vivo y puedas leer el mensaje.'],
+      ['ArrayIndexOutOfBoundsException','Excepción','try / catch'],
+      '<b>try / catch</b> se explica a fondo en la <b>fase 6</b> (excepciones). Por ahora, quédate con esto: el código del <code>try</code> se intenta, y si lanza esa excepción salta al <code>catch</code> en vez de tumbar el programa.');
+    render();
+  };
+
+  $('f4Reset').onclick = reset;
+  $('f4Sel').onchange = () => render();
+  return {
+    tabs:['MiniBanco.java · lo que tus clics van escribiendo','Cuenta.java · arreglos, redimensión y matriz'],
+    refnote:'<b>cartera</b> guarda referencias (casillas azules) o <b>null</b> (casillas rojas). Los arreglos de <code>double</code> guardan los números directamente.',
+    memSub:'Arreglos, objetos y matriz en el heap',
+    files:true,
+    start: reset
+  };
+  })();
+
+  /* =====================================================================
      Navegación entre fases
      ===================================================================== */
   const FASES = {
     1:{mod:F1, lbl:'Fase 1 · Clases, objetos y métodos'},
     2:{mod:F2, lbl:'Fase 2 · Construcción y alteración de objetos'},
-    3:{mod:F3, lbl:'Fase 3 · Control de flujo y entrada por consola'}
+    3:{mod:F3, lbl:'Fase 3 · Control de flujo y entrada por consola'},
+    4:{mod:F4, lbl:'Fase 4 · Arreglos'}
   };
   const ULTIMA = Math.max(...Object.keys(FASES).map(Number));
   let actual = 0;
@@ -1506,6 +2080,7 @@ public class MiniBanco
     $('memSub').textContent = F.mod.memSub || 'Objetos vivos en el heap de la JVM';
     $('accSub').textContent = F.mod.accSub || 'Lo que haría el usuario del banco';
     $('console').hidden = !!F.mod.noConsole;
+    $('fileTabs').hidden = !F.mod.files;
     document.querySelectorAll('#ruta .card').forEach(b=>{
       const f = +b.dataset.f, hecho = !!FASES[f];
       b.disabled = !hecho;
