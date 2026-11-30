@@ -323,6 +323,49 @@ footer{margin-top:32px;font-size:.85rem;color:var(--muted);border-top:1px solid 
         <button id="f4Lejano" class="risk" disabled>Pedir <code>movimientos[total + 10]</code></button>
         <button id="f4Reset" class="alt">Reiniciar</button>
       </div>
+
+      <!-- ===== Fase 5 ===== -->
+      <div id="acc5" hidden>
+        <label for="f5Tipo">Tipo de objeto (new …)</label>
+        <select id="f5Tipo"><option value="Cuenta">Cuenta</option><option value="CuentaAhorro">CuentaAhorro</option><option value="CuentaCheques">CuentaCheques</option></select>
+        <label for="f5Tit">Titular (String)</label>
+        <input id="f5Tit" maxlength="20" value="Rick" autocomplete="off">
+        <label for="f5Par" id="f5ParL">(Cuenta no lleva parámetro extra)</label>
+        <input id="f5Par" type="number" step="0.01" value="0.02" inputmode="decimal" disabled>
+        <button id="f5Crear">Crear y guardar en la cartera</button>
+        <button id="f5Demo" class="alt">Armar la cartera de ejemplo</button>
+        <p class="hint">La cartera es <code>Cuenta[4]</code>: caben los 3 tipos mezclados.</p>
+
+        <hr class="sep">
+        <label for="f5Sel">Casilla de la cartera</label>
+        <select id="f5Sel" disabled><option>Primero crea una cuenta</option></select>
+        <div class="row2">
+          <div><label for="f5Monto">Monto (double)</label><input id="f5Monto" type="number" step="0.01" value="100" inputmode="decimal"></div>
+          <div><label for="f5MesSel">Mes (1 a 12)</label><select id="f5MesSel"></select></div>
+        </div>
+        <label for="f5Concepto">Concepto (String)</label>
+        <input id="f5Concepto" maxlength="20" value="regalo" autocomplete="off">
+        <div class="formas">
+          <h3>Sobrecarga de depositar</h3>
+          <button id="f5D1" class="alt" disabled><code>depositar(monto)</code></button>
+          <button id="f5D2" class="alt" disabled><code>depositar(monto, concepto)</code></button>
+          <button id="f5D3" class="alt" disabled><code>depositar(monto, mes)</code></button>
+        </div>
+        <button id="f5Ret" disabled><code>retirar(monto, mes)</code></button>
+
+        <hr class="sep">
+        <label>Polimorfismo</label>
+        <button id="f5Com" class="alt" disabled>Recorrer la cartera: <code>calcularComision()</code></button>
+        <button id="f5Int" class="alt" disabled><code>instanceof</code> + <code>aplicarInteres()</code></button>
+        <button id="f5Mant" class="alt" disabled><code>cobrarMantenimiento(cartera[i], mes)</code></button>
+        <button id="f5Tabla" class="alt">Tabla: sobrecarga vs sobreescritura</button>
+
+        <hr class="sep">
+        <label>Experimentos</label>
+        <button id="f5E1" class="risk">Subclase sin constructor</button>
+        <button id="f5E2" class="risk">Llamar <code>aplicarInteres</code> con una variable Cuenta</button>
+        <button id="f5Reset" class="alt">Reiniciar</button>
+      </div>
     </section>
 
     <!-- Código -->
@@ -1564,9 +1607,9 @@ public class MiniBanco
   const upto = (a, b) => { const r = []; for(let i=a;i<=b;i++) r.push(i); return r; };
   function makeCK(cfg){
     const hdr = cfg.head;
-    const ck = {body:[], hot:[], err:null, file:cfg.order[0], hl:{}};
-    ck.start = lines => { ck.body = []; ck.hot = []; ck.err = null; ck.hl = {}; ck.file = cfg.order[0]; if(lines) ck.add(lines); };
-    ck.add = lines => { ck.err = null; ck.hot = []; lines.forEach(l=>{ if(l!=='') ck.hot.push(hdr.length+ck.body.length); ck.body.push(l==='' ? '' : '        '+l); }); };
+    const ck = {body:[], hot:[], hotT:[], err:null, file:cfg.order[0], hl:{}};
+    ck.start = lines => { ck.body = []; ck.hot = []; ck.hotT = []; ck.err = null; ck.hl = {}; ck.file = cfg.order[0]; if(lines) ck.add(lines); };
+    ck.add = lines => { ck.err = null; ck.hot = []; ck.hotT = []; lines.forEach(l=>{ if(l!=='') ck.hot.push(hdr.length+ck.body.length); ck.body.push(l==='' ? '' : '        '+l); }); };
     ck.clear = () => { ck.hl = {}; };
     ck.hi = (name, on, alt, err) => { const h = ck.hl[name] || (ck.hl[name] = {on:[], alt:[], err:[]}); h.on.push(...(on||[])); h.alt.push(...(alt||[])); h.err.push(...(err||[])); };
     ck.show = name => { ck.file = name; };
@@ -1581,7 +1624,8 @@ public class MiniBanco
     ck.paint = () => {
       const file = hdr.concat(ck.body, ck.err ? ['        '+ck.err] : [], cfg.tail);
       const errI = ck.err ? hdr.length+ck.body.length : -1;
-      paint('mainCode', codeHTML(file, i => i===errI ? 'err' : ck.hot.includes(i) ? 'on' : ''));
+      const tail0 = hdr.length+ck.body.length+(ck.err?1:0);
+      paint('mainCode', codeHTML(file, i => i===errI ? 'err' : (ck.hot.includes(i) || ck.hotT.includes(i-tail0)) ? 'on' : ''));
       paintClass();
     };
     return ck;
@@ -2055,13 +2099,723 @@ public class Cuenta
   })();
 
   /* =====================================================================
+     FASE 5 · Herencia y polimorfismo
+     Los textos de CU, AH, CH, GI y CR son idénticos a poo/java/fase5/*.java
+     y poo/java/experimentos/fase5/CuentaRota.java
+     ===================================================================== */
+  const F5 = (function(){
+  const CU = String.raw`import java.time.LocalDate;
+
+/**
+ * MiniBanco POO - Fase 5: herencia y polimorfismo
+ * Cuenta es la superclase. CuentaAhorro y CuentaCheques la extienden.
+ * El saldo ahora es protected para que las subclases lo puedan tocar.
+ *
+ * @author Erick Domínguez Del Prado
+ * @version Fase 5 - noviembre 2026
+ */
+public class Cuenta
+{
+    // Atributos privados: el estado de cada objeto
+    private String titular;
+    private int numero;
+    // protected: la clase, el paquete y las SUBCLASES lo ven; el resto del mundo no
+    protected double saldo;
+
+    // Historial: depósito positivo, retiro negativo.
+    // movimientos.length son las casillas que EXISTEN; totalMovimientos, las que están USADAS.
+    private double[] movimientos = new double[5];
+    private int totalMovimientos;
+    // porMes[mes - 1][0] = depositado en ese mes, porMes[mes - 1][1] = retirado en ese mes
+    private double[][] porMes = new double[12][2];
+
+    // Constructor de 2 parámetros: la cuenta nace con saldo 0
+    public Cuenta(String titular, int numero)
+    {
+        this.titular = titular;
+        this.numero = numero;
+        this.saldo = 0;
+    }
+
+    // Constructor de 3 parámetros: reutiliza el de 2 con this(...)
+    public Cuenta(String titular, int numero, double saldoInicial)
+    {
+        this(titular, numero);
+        this.saldo = saldoInicial;
+    }
+
+    // Getters: leer el estado sin poder cambiarlo
+    public String getTitular()
+    {
+        return titular;
+    }
+
+    public int getNumero()
+    {
+        return numero;
+    }
+
+    public double getSaldo()
+    {
+        return saldo;
+    }
+
+    public int getTotalMovimientos()
+    {
+        return totalMovimientos;
+    }
+
+    public int getCapacidad()
+    {
+        return movimientos.length;
+    }
+
+    // Setter solo del titular: numero y saldo no tienen setter
+    public void setTitular(String titular)
+    {
+        this.titular = titular;
+    }
+
+    // Sobrecarga 1: mismo nombre, otros parámetros. Usa el mes de hoy.
+    public boolean depositar(double monto)
+    {
+        return depositar(monto, mesActual());
+    }
+
+    // Sobrecarga 2: con un concepto para mostrar.
+    public boolean depositar(double monto, String concepto)
+    {
+        System.out.println("Depósito por " + concepto);
+        return depositar(monto, mesActual());
+    }
+
+    // Sobrecarga 3, la que hace el trabajo. mes va de 1 a 12. Regresa true si se aplicó.
+    public boolean depositar(double monto, int mes)
+    {
+        if (monto > 0)
+        {
+            saldo = saldo + monto;
+            registrar(monto, mes);
+            return true;
+        }
+        else
+        {
+            System.out.println("Monto inválido: el depósito debe ser mayor que 0.");
+            return false;
+        }
+    }
+
+    public boolean retirar(double monto)
+    {
+        return retirar(monto, mesActual());
+    }
+
+    // Tres caminos: monto inválido, fondos insuficientes o retiro aplicado.
+    public boolean retirar(double monto, int mes)
+    {
+        if (monto <= 0)
+        {
+            System.out.println("Monto inválido: el retiro debe ser mayor que 0.");
+            return false;
+        }
+        else if (monto > saldo)
+        {
+            System.out.println("Fondos insuficientes. Tu saldo es $" + saldo);
+            return false;
+        }
+        else
+        {
+            saldo = saldo - monto;
+            registrar(-monto, mes);
+            return true;
+        }
+    }
+
+    // La comisión de mantenimiento. Las subclases la sobreescriben con su propia regla.
+    public double calcularComision()
+    {
+        return 5;
+    }
+
+    // Cobra la comisión que le toque a ESTE objeto (la versión de su clase real).
+    public double cobrarComision(int mes)
+    {
+        double comision = calcularComision();
+        if (comision > 0)
+        {
+            saldo = saldo - comision;
+            registrar(-comision, mes);
+        }
+        return comision;
+    }
+
+    protected int mesActual()
+    {
+        return LocalDate.now().getMonthValue();
+    }
+
+    @Override
+    public String toString()
+    {
+        return "Cuenta #" + numero + " de " + titular + " $" + saldo;
+    }
+
+    // Anota el movimiento en el historial y en la matriz por mes.
+    // protected: las subclases la necesitan para anotar sus propios movimientos.
+    protected void registrar(double monto, int mes)
+    {
+        if (totalMovimientos == movimientos.length)
+        {
+            redimensionar();
+        }
+        movimientos[totalMovimientos] = monto;
+        totalMovimientos++;
+        if (monto > 0)
+        {
+            porMes[mes - 1][0] = porMes[mes - 1][0] + monto;
+        }
+        else
+        {
+            porMes[mes - 1][1] = porMes[mes - 1][1] - monto;
+        }
+    }
+
+    // Un arreglo no crece: se crea otro del doble y se copian las casillas.
+    private void redimensionar()
+    {
+        double[] nuevo = new double[movimientos.length * 2];
+        System.arraycopy(movimientos, 0, nuevo, 0, totalMovimientos);
+        System.out.println("Historial lleno: de " + movimientos.length + " a " + nuevo.length + " casillas.");
+        movimientos = nuevo;
+    }
+
+    // for con contador: solo recorre las casillas USADAS.
+    public void imprimirHistorial()
+    {
+        System.out.println("Historial: " + totalMovimientos + " de " + movimientos.length + " casillas usadas");
+        for (int i = 0; i < totalMovimientos; i++)
+        {
+            System.out.println("  [" + i + "] " + movimientos[i]);
+        }
+    }
+
+    // for-each: recorre TODAS las casillas (length), usadas o no. Las libres valen 0.0.
+    public double sumarMovimientos()
+    {
+        double suma = 0;
+        for (double m : movimientos)
+        {
+            suma = suma + m;
+        }
+        return suma;
+    }
+
+    // Matriz: un for por filas (meses) y otro anidado por columnas (depósitos, retiros).
+    public void imprimirPorMes()
+    {
+        System.out.println("Mes | Depósitos | Retiros");
+        for (int mes = 0; mes < porMes.length; mes++)
+        {
+            String fila = "" + (mes + 1);
+            for (int col = 0; col < porMes[mes].length; col++)
+            {
+                fila = fila + " | " + porMes[mes][col];
+            }
+            System.out.println(fila);
+        }
+    }
+}`.split('\n');
+  const AH = String.raw`/**
+ * MiniBanco POO - Fase 5
+ * CuentaAhorro ES una Cuenta (extends) y ADEMÁS cumple el contrato GeneraIntereses.
+ *
+ * @author Erick Domínguez Del Prado
+ */
+public class CuentaAhorro extends Cuenta implements GeneraIntereses
+{
+    private double tasa;
+
+    // Los constructores NO se heredan: este llama al de Cuenta con super(...)
+    public CuentaAhorro(String titular, int numero, double tasa)
+    {
+        super(titular, numero);
+        this.tasa = tasa;
+    }
+
+    public double getTasa()
+    {
+        return tasa;
+    }
+
+    @Override
+    public double aplicarInteres(int mes)
+    {
+        double interes = saldo * tasa;
+        if (interes > 0)
+        {
+            saldo = saldo + interes;
+            registrar(interes, mes);
+        }
+        return interes;
+    }
+
+    // Sobreescritura: mismo nombre y parámetros que en Cuenta, otro comportamiento.
+    @Override
+    public double calcularComision()
+    {
+        if (saldo >= 1000)
+        {
+            return 0;
+        }
+        else
+        {
+            return 5;
+        }
+    }
+
+    @Override
+    public String toString()
+    {
+        return super.toString() + " | ahorro, tasa " + tasa;
+    }
+}`.split('\n');
+  const CH = String.raw`/**
+ * MiniBanco POO - Fase 5
+ * CuentaCheques permite sobregiro: el saldo puede quedar negativo hasta cierto límite.
+ *
+ * @author Erick Domínguez Del Prado
+ */
+public class CuentaCheques extends Cuenta
+{
+    private static final double COMISION_RETIRO = 10;
+    private double limiteSobregiro;
+    private int retiros;
+
+    public CuentaCheques(String titular, int numero, double limiteSobregiro)
+    {
+        super(titular, numero);
+        this.limiteSobregiro = limiteSobregiro;
+    }
+
+    public double getLimiteSobregiro()
+    {
+        return limiteSobregiro;
+    }
+
+    // Sobreescribe retirar: si el saldo alcanza, deja que super haga el trabajo normal.
+    @Override
+    public boolean retirar(double monto, int mes)
+    {
+        boolean aplicado;
+        if (monto <= 0 || monto <= saldo)
+        {
+            aplicado = super.retirar(monto, mes);
+        }
+        else if (monto <= saldo + limiteSobregiro)
+        {
+            saldo = saldo - monto;
+            registrar(-monto, mes);
+            aplicado = true;
+        }
+        else
+        {
+            System.out.println("Fondos insuficientes: con sobregiro puedes retirar hasta $" + (saldo + limiteSobregiro));
+            aplicado = false;
+        }
+        if (aplicado)
+        {
+            retiros++;
+        }
+        return aplicado;
+    }
+
+    // 10 de comisión por cada retiro hecho
+    @Override
+    public double calcularComision()
+    {
+        return COMISION_RETIRO * retiros;
+    }
+
+    @Override
+    public String toString()
+    {
+        return super.toString() + " | cheques, sobregiro hasta $" + limiteSobregiro + ", retiros " + retiros;
+    }
+}`.split('\n');
+  const GI = String.raw`/**
+ * MiniBanco POO - Fase 5
+ * Una interfaz solo dice QUÉ se puede hacer, no CÓMO. Solo CuentaAhorro la implementa.
+ *
+ * @author Erick Domínguez Del Prado
+ */
+public interface GeneraIntereses
+{
+    // Suma al saldo el interés del periodo y regresa cuánto fue.
+    double aplicarInteres(int mes);
+}`.split('\n');
+  const CR = String.raw`// Experimento: una subclase SIN constructor. No compila (a propósito).
+public class CuentaRota extends Cuenta
+{
+}`.split('\n');
+  const U = {  // Cuenta
+    attrs:[find(CU,'private String titular;'), find(CU,'private int numero;'), find(CU,'protected double saldo;')],
+    prot: find(CU,'protected double saldo;'), c2: block(CU,'public Cuenta(String titular, int numero)'),
+    d1: block(CU,'public boolean depositar(double monto)'), d2: block(CU,'public boolean depositar(double monto, String concepto)'),
+    d2p: find(CU,'System.out.println("Depósito por " + concepto);'),
+    d3: find(CU,'public boolean depositar(double monto, int mes)'), depIf: find(CU,'if (monto > 0)'), depSum: find(CU,'saldo = saldo + monto;'),
+    depReg: find(CU,'registrar(monto, mes);'), depMsg: find(CU,'System.out.println("Monto inválido: el depósito debe ser mayor que 0.");'),
+    ret: find(CU,'public boolean retirar(double monto, int mes)'), r1: find(CU,'if (monto <= 0)'),
+    r1Msg: find(CU,'System.out.println("Monto inválido: el retiro debe ser mayor que 0.");'), r2: find(CU,'else if (monto > saldo)'),
+    r2Msg: find(CU,'System.out.println("Fondos insuficientes. Tu saldo es $" + saldo);'), rRes: find(CU,'saldo = saldo - monto;'), rReg: find(CU,'registrar(-monto, mes);'),
+    com: block(CU,'public double calcularComision()'), cob: block(CU,'public double cobrarComision(int mes)'),
+    ts: block(CU,'public String toString()')
+  };
+  U.d1r = find(CU,'return depositar(monto, mesActual());'); U.d2r = find(CU,'return depositar(monto, mesActual());', U.d2[0]);
+  U.depT = find(CU,'return true;', U.depReg); U.depF = find(CU,'return false;', U.depMsg);
+  U.r1F = find(CU,'return false;', U.r1Msg); U.r2F = find(CU,'return false;', U.r2Msg); U.rT = find(CU,'return true;', U.rReg);
+  const A = {
+    attr: find(AH,'private double tasa;'), ctor: block(AH,'public CuentaAhorro(String titular, int numero, double tasa)'), sup: find(AH,'super(titular, numero);'),
+    cls: find(AH,'public class CuentaAhorro extends Cuenta implements GeneraIntereses'),
+    ap: block(AH,'public double aplicarInteres(int mes)'), com: block(AH,'public double calcularComision()'), comIf: find(AH,'if (saldo >= 1000)'),
+    ts: block(AH,'public String toString()')
+  };
+  A.comT = find(AH,'return 0;'); A.comF = find(AH,'return 5;');
+  const C = {
+    ctor: block(CH,'public CuentaCheques(String titular, int numero, double limiteSobregiro)'), sup: find(CH,'super(titular, numero);'),
+    attrs:[find(CH,'private static final double COMISION_RETIRO = 10;'), find(CH,'private double limiteSobregiro;'), find(CH,'private int retiros;')],
+    ret: find(CH,'public boolean retirar(double monto, int mes)'), i1: find(CH,'if (monto <= 0 || monto <= saldo)'), sp: find(CH,'aplicado = super.retirar(monto, mes);'),
+    i2: find(CH,'else if (monto <= saldo + limiteSobregiro)'), sob: find(CH,'saldo = saldo - monto;'), sobReg: find(CH,'registrar(-monto, mes);'),
+    sobOk: find(CH,'aplicado = true;'), msg: find(CH,'System.out.println("Fondos insuficientes: con sobregiro puedes retirar hasta $" + (saldo + limiteSobregiro));'),
+    no: find(CH,'aplicado = false;'), ifA: find(CH,'if (aplicado)'), inc: find(CH,'retiros++;'), rA: find(CH,'return aplicado;'),
+    com: block(CH,'public double calcularComision()'), ts: block(CH,'public String toString()')
+  };
+  const dEl = s => { const o = []; for(let i=s.i1;i<=s.i2;i++) o.push(i); return o; };
+  const HEAD = ['public class MiniBanco','{','    public static void main(String[] args)','    {','        System.out.println("MiniBanco POO - Fase 5");'];
+  const TAIL = ['    }','','    // Argumento polimórfico: acepta una Cuenta o cualquier subclase.','    private static void cobrarMantenimiento(Cuenta c, int mes)','    {','        double cobrado = c.cobrarComision(mes);','        System.out.println("Mantenimiento a " + c.getTitular() + ": $" + cobrado + " | saldo $" + c.getSaldo());','    }','}'];
+  const ck = makeCK({head:HEAD, tail:TAIL, files:{Cuenta:CU, CuentaAhorro:AH, CuentaCheques:CH, GeneraIntereses:GI, CuentaRota:CR}, order:['Cuenta','CuentaAhorro','CuentaCheques','GeneraIntereses','CuentaRota'],
+    rotulo:{Cuenta:'la superclase', CuentaAhorro:'extends Cuenta', CuentaCheques:'extends Cuenta', GeneraIntereses:'interfaz', CuentaRota:'experimento: no compila'}});
+  const explain = makeExplain();
+  const MAXC = 4;
+  let slots, carHash, flash;
+
+  const objs = () => slots.filter(Boolean);
+  const idx = () => +$('f5Sel').value;
+  const cur = () => slots[idx()];
+  const mes = () => +$('f5MesSel').value;
+  const hoy = () => new Date().getMonth()+1;
+  const NOM = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const toStr = o => 'Cuenta #'+o.numero+' de '+o.titular+' $'+jDouble(o.saldo) +
+    (o.tipo==='CuentaAhorro' ? ' | ahorro, tasa '+jDouble(o.tasa) : o.tipo==='CuentaCheques' ? ' | cheques, sobregiro hasta $'+jDouble(o.limite)+', retiros '+o.retiros : '');
+  const comision = o => o.tipo==='CuentaAhorro' ? (o.saldo>=1000?0:5) : o.tipo==='CuentaCheques' ? 10*o.retiros : 5;
+  const js = o => o.tipo;           // tipo real
+  const tsLines = o => ({CU:U.ts, AH:o.tipo==='CuentaAhorro'?A.ts:[], CH:o.tipo==='CuentaCheques'?C.ts:[]});
+  function hiToString(o){ ck.hi('Cuenta', null, U.ts); if(o.tipo==='CuentaAhorro') ck.hi('CuentaAhorro', A.ts); if(o.tipo==='CuentaCheques') ck.hi('CuentaCheques', C.ts); }
+  function hiCom(o){ if(o.tipo==='CuentaAhorro') ck.hi('CuentaAhorro', A.com); else if(o.tipo==='CuentaCheques') ck.hi('CuentaCheques', C.com); else ck.hi('Cuenta', U.com); }
+  const quien = o => o.tipo==='Cuenta' ? 'Cuenta' : o.tipo;
+
+  function objHTML(o, i){
+    const f = k => (flash.o===o && flash.f.includes(k)) ? ' class="flash"' : '';
+    const sub = o.tipo!=='Cuenta';
+    return '<div class="obj'+(o===cur()?' sel':'')+'"><div class="hd"><span>'+o.tipo+' @'+o.hash+'</span><span>← cartera['+i+']</span></div><table>'+
+      (sub ? '<tr><td colspan="3" class="refnote" style="padding:4px 10px;margin:0">heredado de Cuenta</td></tr>' : '')+
+      '<tr'+f('titular')+'><td class="t">String</td><td>titular</td><td class="v">"'+esc(o.titular)+'"</td></tr>'+
+      '<tr><td class="t">int</td><td>numero</td><td class="v">'+o.numero+'</td></tr>'+
+      '<tr'+f('saldo')+'><td class="t">double</td><td>saldo 🛡</td><td class="v">'+jDouble(o.saldo)+'</td></tr>'+
+      (sub ? '<tr><td colspan="3" class="refnote" style="padding:4px 10px;margin:0">propio de '+o.tipo+'</td></tr>' : '')+
+      (o.tipo==='CuentaAhorro' ? '<tr><td class="t">double</td><td>tasa</td><td class="v">'+jDouble(o.tasa)+'</td></tr>' : '')+
+      (o.tipo==='CuentaCheques' ? '<tr><td class="t">double</td><td>limiteSobregiro</td><td class="v">'+jDouble(o.limite)+'</td></tr><tr'+f('retiros')+'><td class="t">int</td><td>retiros</td><td class="v">'+o.retiros+'</td></tr>' : '')+
+      '</table></div>';
+  }
+  function render(){
+    ck.paint();
+    let h = '<div class="vars"><div class="vh">Variables en main</div><div class="var"><span class="vt">Cuenta[]</span><b>cartera</b><span class="vv">→ @'+carHash+'</span></div></div>';
+    h += '<div class="arrbox"><div class="hd"><span>Cuenta[] @'+carHash+'</span><span>length = '+slots.length+'</span></div><div class="arr">'+
+      slots.map((o,i)=> o ? '<div class="cell used'+(flash.slot===i?' new':'')+'"><small>['+i+'] '+o.tipo+'</small>→ @'+o.hash+'</div>' : '<div class="cell nul'+(flash.slot===i?' new':'')+'"><small>['+i+']</small>null</div>').join('')+'</div>'+
+      '<div class="cap">Tipo de la casilla: <b>Cuenta</b>. Tipo del objeto que hay adentro: el que dice cada casilla azul. 🛡 = <b>protected</b>.</div></div>';
+    h += slots.map((o,i)=> o ? objHTML(o,i) : '').join('');
+    $('heap').innerHTML = h;
+    const s = $('f5Sel');
+    if(objs().length){
+      const c0 = s.value;
+      s.innerHTML = slots.map((o,i)=> o ? '<option value="'+i+'">cartera['+i+'] · '+o.tipo+' · '+esc(o.titular)+'</option>' : '').join('');
+      s.value = slots[+c0] ? c0 : String(slots.lastIndexOf(objs()[objs().length-1]));
+    } else s.innerHTML = '<option>Primero crea una cuenta</option>';
+    const none = !objs().length;
+    ['f5Sel','f5D1','f5D2','f5D3','f5Ret','f5Com','f5Int','f5Mant'].forEach(id=>$(id).disabled = none);
+    $('f5Crear').disabled = objs().length>=MAXC;
+    $('f5Demo').disabled = objs().length>0;
+    flash = {o:null, f:[], slot:null};
+  }
+
+  function reset(){
+    slots = [null,null,null,null]; carHash = hash(); flash = {o:null, f:[], slot:null};
+    ck.start(['Cuenta[] cartera = new Cuenta[4];']);
+    explain.reset();
+    $('console').innerHTML=''; out('MiniBanco POO - Fase 5');
+    explain('Fase 5: herencia y polimorfismo',
+      ['Hasta ahora, todas las cuentas eran iguales. Pero un banco tiene cuentas de <b>ahorro</b> (que dan intereses) y de <b>cheques</b> (que permiten sobregiro). Copiar y pegar la clase Cuenta dos veces sería repetir código. La solución es la <b>herencia</b>: <code>CuentaAhorro extends Cuenta</code> significa "una CuentaAhorro <i>es una</i> Cuenta", con todo lo de Cuenta más lo suyo.',
+       '<b>Cuenta</b> es la <b>superclase</b> (la general); <b>CuentaAhorro</b> y <b>CuentaCheques</b> son <b>subclases</b>. Abajo del código hay una pestaña por cada archivo. El <code>saldo</code> ahora es <b>protected</b> (🛡 en la memoria): lo ven la propia clase y sus subclases, pero no el resto del programa.',
+       'La línea resaltada crea <code>Cuenta[4]</code>. Como una CuentaAhorro <i>es una</i> Cuenta, en esas casillas caben los tres tipos mezclados. Empieza creando alguno, o arma la cartera de ejemplo.'],
+      ['Herencia','extends','Superclase / subclase','protected']);
+    render();
+  }
+
+  function ctorTexto(tipo){
+    if(tipo==='Cuenta') return null;
+    return tipo==='CuentaAhorro' ? 'CuentaAhorro' : 'CuentaCheques';
+  }
+  function crear(tipo, t, par, silent){
+    const i = slots.indexOf(null);
+    const o = {tipo, titular:t, numero:i+1, saldo:0, hash:hash(), tasa:par, limite:par, retiros:0};
+    slots[i] = o;
+    const args = '"'+t+'", '+(i+1)+(tipo==='Cuenta' ? '' : ', '+jDouble(par));
+    const line = 'cartera['+i+'] = new '+tipo+'('+args+');';
+    return {o, i, line};
+  }
+  $('f5Tipo').onchange = () => {
+    const t = $('f5Tipo').value, p = $('f5Par'), l = $('f5ParL');
+    p.disabled = t==='Cuenta';
+    l.textContent = t==='CuentaAhorro' ? 'Tasa de interés (0.02 = 2%)' : t==='CuentaCheques' ? 'Límite de sobregiro' : '(Cuenta no lleva parámetro extra)';
+    p.value = t==='CuentaAhorro' ? '0.02' : t==='CuentaCheques' ? '500' : '';
+  };
+  $('f5Crear').onclick = () => {
+    const t = limpiaNombre($('f5Tit').value), tipo = $('f5Tipo').value, par = parseFloat($('f5Par').value);
+    if(!t){ explain('Falta el titular',['Escribe un nombre (solo letras) para el parámetro <b>titular</b>.'],['String']); render(); return; }
+    if(tipo!=='Cuenta' && !(isFinite(par) && par>=0)){ explain('Parámetro inválido',['El parámetro extra es un <b>double</b> mayor o igual que 0.'],['double']); render(); return; }
+    const {o, i, line} = crear(tipo, t, par);
+    ck.add(['', line]);
+    ck.clear();
+    flash = {o, f:['titular','saldo'], slot:i};
+    $('f5Sel').innerHTML = '<option value="'+i+'"></option>'; $('f5Sel').value = String(i);
+    if(tipo==='Cuenta'){
+      ck.hi('Cuenta', U.c2, U.attrs); ck.show('Cuenta');
+      explain('cartera['+i+'] = new Cuenta(...): un objeto de la superclase',
+        ['Esta es la forma de siempre: el constructor de 2 parámetros de <b>Cuenta</b> (líneas '+rg(U.c2)+'). Su tipo real es Cuenta y sus campos son los 3 de siempre (más el historial de la fase 4, que aquí omitimos para no llenar la memoria).',
+         'Fíjate en el tipo de la casilla: <code>Cuenta[]</code>. Aquí coincide con el del objeto, pero en cuanto crees una subclase dejará de coincidir, y ahí empieza lo interesante.'],
+        ['Superclase','Constructor','Arreglo de objetos']);
+    } else {
+      const esA = tipo==='CuentaAhorro';
+      ck.hi(tipo, esA ? A.ctor : C.ctor, esA ? [A.attr] : C.attrs); ck.hi('Cuenta', null, U.c2.concat(U.attrs)); ck.show(tipo);
+      explain('cartera['+i+'] = new '+tipo+'(...): un objeto con partes de dos clases',
+        ['<code>new '+tipo+'</code> crea <b>un solo objeto</b> que contiene los campos de <b>Cuenta</b> (titular, numero, saldo: "heredado") <b>más</b> los propios de '+tipo+' ('+(esA?'tasa':'limiteSobregiro y retiros')+'). Míralo en la memoria: dos grupos de filas, un solo recuadro.',
+         'Su constructor (línea '+n1(esA?A.ctor[0]:C.ctor[0])+') empieza con <code>super(titular, numero)</code> (línea '+n1(esA?A.sup:C.sup)+'): <b>super(...) llama al constructor de la superclase</b>, el de 2 parámetros de Cuenta (en azul en la pestaña Cuenta), para que se asignen titular y numero. Debe ser la <b>primera</b> instrucción. Después sigue la parte propia: <code>this.'+(esA?'tasa = tasa':'limiteSobregiro = limiteSobregiro')+'</code>.',
+         '<b>Los constructores no se heredan</b>: '+tipo+' tuvo que escribir el suyo. Pruébalo con el experimento "Subclase sin constructor".',
+         'La casilla es de tipo <b>Cuenta</b> pero el objeto es un <b>'+tipo+'</b>. Esto es válido porque la subclase <i>es una</i> Cuenta (se llama <b>upcasting</b> y es automático).'],
+        ['extends','super(...)','Constructor','Upcasting','Herencia']);
+    }
+    render();
+  };
+
+  // ---- movimientos ----
+  function aplicaDep(o, monto){ if(!(monto>0)) return false; o.saldo = o.saldo + monto; return true; }
+  function aplicaRet(o, monto, silent){
+    if(o.tipo==='CuentaCheques'){
+      if(monto<=0){ if(!silent) out('Monto inválido: el retiro debe ser mayor que 0.'); return {ok:false, via:'inv'}; }
+      if(monto<=o.saldo){ o.saldo = o.saldo - monto; o.retiros++; return {ok:true, via:'super'}; }
+      if(monto<=o.saldo+o.limite){ o.saldo = o.saldo - monto; o.retiros++; return {ok:true, via:'sobregiro'}; }
+      if(!silent) out('Fondos insuficientes: con sobregiro puedes retirar hasta $'+jDouble(o.saldo+o.limite));
+      return {ok:false, via:'rechazo'};
+    }
+    if(monto<=0){ if(!silent) out('Monto inválido: el retiro debe ser mayor que 0.'); return {ok:false, via:'inv'}; }
+    if(monto>o.saldo){ if(!silent) out('Fondos insuficientes. Tu saldo es $'+jDouble(o.saldo)); return {ok:false, via:'fondos'}; }
+    o.saldo = o.saldo - monto; return {ok:true, via:'base'};
+  }
+
+  function deposito(modo){
+    const o = cur(), i = idx(), monto = parseFloat($('f5Monto').value), m = mes(), conc = limpiaNombre($('f5Concepto').value) || 'depósito';
+    if(!isFinite(monto)){ explain('Monto inválido',['El parámetro <b>monto</b> es de tipo <b>double</b>: necesita un número.'],['double']); render(); return; }
+    const mm = modo==='mes' ? m : hoy();
+    const args = modo==='m' ? jDouble(monto) : modo==='c' ? jDouble(monto)+', "'+conc+'"' : jDouble(monto)+', '+m;
+    ck.add(['cartera['+i+'].depositar('+args+');']); ck.clear();
+    if(modo==='c') out('Depósito por '+conc);
+    const antes = o.saldo, ok = aplicaDep(o, monto);
+    const ruta = modo==='m' ? [U.d1[0], U.d1r] : modo==='c' ? [U.d2[0], U.d2p, U.d2r] : [];
+    ck.hi('Cuenta', ruta.concat([U.d3, U.depIf]).concat(ok ? [U.depSum, U.depReg, U.depT] : [U.depMsg, U.depF]));
+    if(!ok) out('Monto inválido: el depósito debe ser mayor que 0.');
+    flash = {o, f:['saldo'], slot:null};
+    const firma = modo==='m' ? 'depositar(double)' : modo==='c' ? 'depositar(double, String)' : 'depositar(double, int)';
+    const cuerpo = ['Escribiste <code>depositar('+args+')</code>. La clase Cuenta tiene <b>tres métodos con el mismo nombre</b> y distintos parámetros: eso es <b>sobrecarga</b>. Java elige cuál ejecutar <b>al compilar</b>, mirando cuántos argumentos pasas y de qué tipo. Con ('+(modo==='m'?'double':modo==='c'?'double, String':'double, int')+') la coincidencia es <b>'+firma+'</b> (línea '+n1(modo==='m'?U.d1[0]:modo==='c'?U.d2[0]:U.d3)+').'];
+    if(modo!=='mes') cuerpo.push('Esa versión no hace el trabajo: '+(modo==='c'?'imprime el concepto y ':'')+'llama a la tercera, <code>depositar(monto, mesActual())</code>, que sí valida, suma y registra. Las sobrecargas cortas sirven de atajo y evitan repetir lógica. En esta simulación el mes de hoy es <b>'+hoy()+' ('+NOM[hoy()-1]+')</b>.');
+    cuerpo.push(ok ? 'El saldo pasó de '+jDouble(antes)+' a <b>'+jDouble(o.saldo)+'</b>.' : 'El monto no es mayor que 0: se avisa y no cambia nada.');
+    if(o.tipo!=='Cuenta') cuerpo.push('Fíjate: depositar <b>no está sobreescrito</b> en '+o.tipo+', así que la subclase <b>hereda</b> el método de Cuenta tal cual y se ejecuta el de la superclase.');
+    ck.show('Cuenta');
+    explain('Sobrecarga: se eligió '+firma, cuerpo, ['Sobrecarga','Herencia de métodos'].concat(modo==='c'?['String']:[]));
+    render();
+  }
+  $('f5D1').onclick = () => deposito('m');
+  $('f5D2').onclick = () => deposito('c');
+  $('f5D3').onclick = () => deposito('mes');
+
+  $('f5Ret').onclick = () => {
+    const o = cur(), i = idx(), monto = parseFloat($('f5Monto').value), m = mes();
+    if(!isFinite(monto)){ explain('Monto inválido',['El parámetro <b>monto</b> es de tipo <b>double</b>: necesita un número.'],['double']); render(); return; }
+    ck.add(['cartera['+i+'].retirar('+jDouble(monto)+', '+m+');']); ck.clear();
+    const antes = o.saldo, r = aplicaRet(o, monto);
+    flash = {o, f:['saldo','retiros'], slot:null};
+    const baseHi = r.via==='inv' ? [U.ret, U.r1, U.r1Msg, U.r1F] : r.via==='fondos' ? [U.ret, U.r1, U.r2, U.r2Msg, U.r2F] : [U.ret, U.r1, U.r2, U.rRes, U.rReg, U.rT];
+    let cuerpo;
+    if(o.tipo==='CuentaCheques'){
+      const hit = {inv:[C.ret, C.i1, C.sp, C.ifA, C.rA], super:[C.ret, C.i1, C.sp, C.ifA, C.inc, C.rA], sobregiro:[C.ret, C.i1, C.i2, C.sob, C.sobReg, C.sobOk, C.ifA, C.inc, C.rA], rechazo:[C.ret, C.i1, C.i2, C.msg, C.no, C.ifA, C.rA]}[r.via];
+      ck.hi('CuentaCheques', hit); if(r.via==='super'||r.via==='inv') ck.hi('Cuenta', null, baseHi); ck.show('CuentaCheques');
+      cuerpo = ['<b>Despacho en tiempo de ejecución.</b> La variable es <code>cartera['+i+']</code> de tipo <b>Cuenta</b>, pero el objeto real es una <b>CuentaCheques</b>. Java decide qué <code>retirar</code> ejecutar mirando el <b>objeto</b>, no la variable: corrió <b>CuentaCheques.retirar</b> (líneas '+rg(C.ret===undefined?[0]:[C.ret])+'…), que <b>sobreescribe</b> el de Cuenta.',
+        r.via==='super' ? 'El saldo ('+jDouble(antes)+') alcanza para '+jDouble(monto)+', así que no hace falta sobregiro: llamó a <code>super.retirar(monto, mes)</code> (línea '+n1(C.sp)+'). <b>super.método()</b> ejecuta la versión de la superclase (en azul, pestaña Cuenta) para reutilizarla en vez de copiarla. Después sumó 1 a <code>retiros</code>.' :
+        r.via==='sobregiro' ? 'El saldo ('+jDouble(antes)+') <b>no</b> alcanza para '+jDouble(monto)+', pero <code>monto &lt;= saldo + limiteSobregiro</code> ('+jDouble(monto)+' &lt;= '+jDouble(antes+o.limite)+') sí. Aquí Cuenta.retirar habría rechazado el retiro; esta versión lo permite y deja el saldo <b>negativo</b>: <b>'+jDouble(o.saldo)+'</b>. Registra el movimiento con <code>registrar</code>, que es <b>protected</b> para que la subclase lo pueda llamar.' :
+        r.via==='rechazo' ? 'Ni con el sobregiro alcanza: tope = saldo + limiteSobregiro = '+jDouble(antes+o.limite)+' &lt; '+jDouble(monto)+'. Avisa y regresa false; <b>no</b> cuenta como retiro.' :
+        'Monto inválido: <code>monto &lt;= 0</code> manda el caso a <code>super.retirar</code>, que imprime el aviso de la superclase.'];
+      if(r.ok) cuerpo.push('Esta cuenta lleva <b>'+o.retiros+'</b> retiro(s): por eso su comisión valdrá $'+jDouble(10*o.retiros)+'.');
+    } else {
+      ck.hi('Cuenta', baseHi); ck.show('Cuenta');
+      cuerpo = ['La variable es de tipo <b>Cuenta</b> y el objeto real es '+(o.tipo==='Cuenta'?'una <b>Cuenta</b>':'una <b>'+o.tipo+'</b>')+'. '+(o.tipo==='Cuenta'?'Corrió Cuenta.retirar, la única versión que existe.':'<b>'+o.tipo+' no sobreescribe retirar</b>, así que la JVM sube por la jerarquía y ejecuta la <b>heredada</b> de Cuenta.'),
+        r.ok ? 'Saldo de '+jDouble(antes)+' a <b>'+jDouble(o.saldo)+'</b>.' : (r.via==='inv' ? 'Monto no válido: imprime el aviso.' : 'Fondos insuficientes: '+jDouble(monto)+' &gt; '+jDouble(antes)+'. Aquí no hay sobregiro: compáralo con una CuentaCheques usando el mismo monto.')];
+    }
+    explain(o.tipo==='CuentaCheques' ? 'retirar: corrió la versión sobreescrita de CuentaCheques' : 'retirar: corrió la versión heredada de Cuenta', cuerpo, o.tipo==='CuentaCheques' ? ['@Override','super.método()','Despacho dinámico','Sobregiro'] : ['Herencia de métodos','Despacho dinámico']);
+    render();
+  };
+
+  // ---- polimorfismo ----
+  $('f5Com').onclick = () => {
+    ck.add(['for (int i = 0; i < cartera.length; i++)','{','    if (cartera[i] != null)','    {','        System.out.println(cartera[i] + " -> comisión $" + cartera[i].calcularComision());','    }','}']);
+    ck.hot = [ck.hot[0], ck.hot[4]];
+    ck.clear();
+    const lista = [];
+    slots.forEach((o,i)=>{ if(!o) return; const c = comision(o); out(toStr(o)+' -> comisión $'+jDouble(c)); hiCom(o); hiToString(o); lista.push({o,i,c}); });
+    const regla = o => o.tipo==='Cuenta' ? '5 fijo (Cuenta.calcularComision, línea '+n1(U.com[2])+')' : o.tipo==='CuentaAhorro' ? (o.saldo>=1000?'saldo ≥ 1000 → 0':'saldo &lt; 1000 → 5')+' (CuentaAhorro, líneas '+rg(A.com)+')' : '10 × '+o.retiros+' retiro(s) (CuentaCheques, líneas '+rg(C.com)+')';
+    const first = lista[0].o.tipo;
+    ck.show(first==='Cuenta' ? 'Cuenta' : first);
+    flash = {o:null, f:[], slot:null};
+    const distintos = new Set(lista.map(x=>x.c)).size;
+    explain('Polimorfismo: la misma llamada, respuestas distintas',
+      ['El <b>for</b> solo conoce el tipo <b>Cuenta</b>: escribe <code>cartera[i].calcularComision()</code> y no sabe ni le importa qué hay adentro. Pero cada objeto responde con <b>su propia versión</b>. Eso es <b>polimorfismo</b> ("muchas formas"): una sola llamada, comportamiento según el objeto real.',
+       'El mecanismo se llama <b>despacho en tiempo de ejecución</b> (o enlace dinámico): la JVM no decide qué método correr al compilar, sino <b>en cada vuelta</b>, mirando la clase real del objeto. Por eso la <b>sobreescritura</b> (<code>@Override</code>) es lo que lo hace posible. Las pestañas con ● muestran en amarillo qué versiones corrieron.',
+       '<ol class="notas">'+lista.map(x=>'<li><span class="lnref">i = '+x.i+'</span>variable de tipo <b>Cuenta</b>, objeto real <b>'+x.o.tipo+'</b> → '+regla(x.o)+' → <b>$'+jDouble(x.c)+'</b></li>').join('')+'</ol>',
+       'También <code>cartera[i] + " …"</code> llamó a <b>toString()</b> de cada objeto, otra sobreescritura: Cuenta define la base y las subclases la extienden con <code>super.toString() + …</code>.'+(distintos>1?'':' (Con una cartera tan chica todos coinciden: crea más tipos para ver respuestas distintas.)')],
+      ['Polimorfismo','Despacho dinámico','@Override','toString()','Tipo estático vs tipo real']);
+    render();
+  };
+
+  $('f5Int').onclick = () => {
+    ck.add(['for (int i = 0; i < cartera.length; i++)','{','    if (cartera[i] instanceof GeneraIntereses)','    {','        GeneraIntereses gi = (GeneraIntereses) cartera[i];','        System.out.println(cartera[i].getTitular() + " gana $" + gi.aplicarInteres(4));','    }','}']);
+    ck.hot = [ck.hot[0], ck.hot[2], ck.hot[4], ck.hot[5]];
+    ck.clear();
+    const ganan = [], no = [];
+    slots.forEach((o,i)=>{ if(!o) return; if(o.tipo==='CuentaAhorro'){ const g = o.saldo*o.tasa; if(g>0) o.saldo = o.saldo + g; out(o.titular+' gana $'+jDouble(g)); ganan.push({o,i,g}); } else no.push({o,i}); });
+    ck.hi('Cuenta', null, []); ck.hi('GeneraIntereses', [find(GI,'double aplicarInteres(int mes);')]);
+    if(ganan.length){ ck.hi('CuentaAhorro', A.ap.concat([A.cls])); ck.show('CuentaAhorro'); ganan.forEach(x=>{ flash = {o:x.o, f:['saldo'], slot:null}; }); } else ck.show('GeneraIntereses');
+    explain('instanceof: preguntar qué tipo real tiene el objeto',
+      ['<b>GeneraIntereses</b> es una <b>interfaz</b>: un contrato que dice <i>qué</i> se puede hacer (<code>aplicarInteres(int mes)</code>) sin decir <i>cómo</i>. Solo <b>CuentaAhorro</b> la implementa (<code>implements GeneraIntereses</code>, línea '+n1(A.cls)+'). Una Cuenta normal o una de cheques no tienen esa capacidad.',
+       'Como la casilla es de tipo Cuenta, no puedes llamar <code>aplicarInteres</code> directo (pruébalo en el experimento). Con <code>cartera[i] instanceof GeneraIntereses</code> preguntas "¿este objeto cumple el contrato?". Si sí, el <b>cast</b> <code>(GeneraIntereses) cartera[i]</code> te deja verlo con esa interfaz y llamar al método.',
+       ganan.length ? '<ol class="notas">'+slots.map((o,i)=>!o?'':'<li><span class="lnref">i = '+i+'</span>'+o.tipo+': instanceof es <b>'+(o.tipo==='CuentaAhorro')+'</b>'+(o.tipo==='CuentaAhorro'?' → ganó $'+jDouble(ganan.find(x=>x.o===o).g)+' (saldo nuevo '+jDouble(o.saldo)+')':' → se salta')+'</li>').join('')+'</ol>' : 'Esta cartera no tiene ninguna CuentaAhorro, así que <b>ningún</b> if fue true y nadie ganó intereses.',
+       'Una clase solo puede heredar de <b>una</b> superclase, pero puede implementar <b>varias</b> interfaces.'],
+      ['instanceof','Interfaz','implements','Cast']);
+    render();
+  };
+
+  $('f5Mant').onclick = () => {
+    const o = cur(), i = idx(), m = mes();
+    ck.add(['cobrarMantenimiento(cartera['+i+'], '+m+');']);
+    const antes = o.saldo, c = comision(o);
+    if(c>0) o.saldo = o.saldo - c;
+    out('Mantenimiento a '+o.titular+': $'+jDouble(c)+' | saldo $'+jDouble(o.saldo));
+    ck.clear(); ck.hotT = [3,5,6]; hiCom(o); ck.hi('Cuenta', U.cob); ck.show('Cuenta');
+    flash = {o, f:['saldo'], slot:null};
+    explain('Argumento polimórfico: un parámetro Cuenta acepta cualquier subclase',
+      ['El método <code>cobrarMantenimiento(Cuenta c, int mes)</code> (al final de MiniBanco, resaltado) pide una <b>Cuenta</b>. Le pasaste <code>cartera['+i+']</code>, que es una <b>'+o.tipo+'</b>, y Java lo acepta porque una subclase <i>es una</i> Cuenta. Con un solo método atiendes todos los tipos, presentes y futuros.',
+       'Dentro, <code>c.cobrarComision(mes)</code> llama a <code>calcularComision()</code>, y esa llamada se despacha al objeto real: aquí corrió la de <b>'+quien(o)+'</b> y regresó <b>$'+jDouble(c)+'</b>. Saldo de '+jDouble(antes)+' a '+jDouble(o.saldo)+'.'+(c===0?' Como la comisión fue 0, ni se tocó el saldo.':'')],
+      ['Argumento polimórfico','Despacho dinámico','@Override']);
+    render();
+  };
+
+  $('f5Tabla').onclick = () => {
+    const T = '<table class="tl2"><tr><th></th><th>Sobrecarga (overload)</th><th>Sobreescritura (override)</th></tr>'+
+      '<tr><td>Qué es</td><td>Varios métodos con el <b>mismo nombre</b> y <b>parámetros distintos</b>.</td><td>Una subclase <b>redefine</b> un método de la superclase con la <b>misma firma</b>.</td></tr>'+
+      '<tr><td>Dónde</td><td>En la misma clase.</td><td>En clases distintas (padre e hija).</td></tr>'+
+      '<tr><td>Ejemplo real</td><td><code>Cuenta.depositar(double)</code> (línea '+n1(U.d1[0])+')<br><code>Cuenta.depositar(double, String)</code> (línea '+n1(U.d2[0])+')<br><code>Cuenta.depositar(double, int)</code> (línea '+n1(U.d3)+')</td><td><code>Cuenta.calcularComision()</code> (línea '+n1(U.com[0])+') vs <code>CuentaAhorro.calcularComision()</code> (línea '+n1(A.com[0])+') vs <code>CuentaCheques.calcularComision()</code> (línea '+n1(C.com[0])+')<br><code>CuentaCheques.retirar(double, int)</code> (línea '+n1(C.ret)+')</td></tr>'+
+      '<tr><td>Quién decide cuál corre</td><td>El <b>compilador</b>, por los argumentos.</td><td>La <b>JVM</b>, al ejecutar, por la clase real del objeto.</td></tr>'+
+      '<tr><td>Nombre técnico</td><td>Enlace estático.</td><td>Enlace dinámico (despacho en tiempo de ejecución).</td></tr>'+
+      '<tr><td><code>@Override</code></td><td>No aplica.</td><td>Recomendado: si te equivocas en la firma, javac avisa.</td></tr></table>';
+    explain('Sobrecarga frente a sobreescritura', ['Se parecen en el nombre y se confunden muy seguido. La diferencia: la sobrecarga <b>agrega opciones</b> al mismo nombre; la sobreescritura <b>cambia el comportamiento</b> heredado.', T], ['Sobrecarga','Sobreescritura','@Override']);
+    ck.clear(); ck.hot = []; ck.hotT = [];
+    ck.hi('Cuenta', U.d1.concat(U.d2, [U.d3]).concat(U.com)); ck.hi('CuentaAhorro', A.com); ck.hi('CuentaCheques', C.com); ck.show('Cuenta');
+    render();
+  };
+
+  $('f5E1').onclick = () => {
+    ck.clear(); ck.hot = []; ck.hotT = [];
+    ck.hi('CuentaRota', null, null, [1]); ck.hi('Cuenta', U.c2); ck.show('CuentaRota');
+    out('CuentaRota.java:2: error: no suitable constructor found for Cuenta(no arguments)', 'err');
+    out('public class CuentaRota extends Cuenta', 'err');
+    out('       ^', 'err');
+    out('    constructor Cuenta.Cuenta(String,int) is not applicable', 'err');
+    out('      (actual and formal argument lists differ in length)', 'err');
+    out('    constructor Cuenta.Cuenta(String,int,double) is not applicable', 'err');
+    out('      (actual and formal argument lists differ in length)', 'err');
+    out('1 error', 'err');
+    explain('Experimento: una subclase sin constructor',
+      ['Mira la pestaña <b>CuentaRota</b>: <code>class CuentaRota extends Cuenta { }</code>, sin ningún constructor. No compila, y javac lo dice en la consola: <b>no suitable constructor found for Cuenta(no arguments)</b>.',
+       '¿Por qué? Cuando una clase no escribe constructor, Java le pone uno invisible que, como <b>primera instrucción</b>, llama a <code>super()</code>: el constructor <b>sin parámetros</b> de la superclase. Pero Cuenta <b>no tiene uno</b>: desde la fase 2, al escribir sus propios constructores perdió el vacío (líneas '+rg(U.c2)+' y siguiente, en azul). Los dos que hay piden argumentos y javac los lista como "not applicable".',
+       'Lección: <b>los constructores no se heredan</b>. Cada subclase debe escribir el suyo y llamar con <code>super(titular, numero)</code> al que sí existe, como hacen CuentaAhorro y CuentaCheques. El error apunta a la línea 2 porque el constructor invisible "vive" en la declaración de la clase (la línea 1 es un comentario). El archivo está en <code>poo/java/experimentos/fase5/</code>, fuera del proyecto para no romper la compilación en BlueJ.'],
+      ['Constructor por defecto','super()','Los constructores no se heredan','Error de compilación','javac']);
+    render();
+  };
+
+  $('f5E2').onclick = () => {
+    const i = slots.findIndex(o=>o && o.tipo==='CuentaAhorro');
+    const k = i>=0 ? i : 1;
+    const txt = 'cartera['+k+'].aplicarInteres(4);';
+    ck.err = txt; ck.hot = []; ck.hotT = [];
+    const num = ck.lineNo();
+    ck.clear(); ck.hi('Cuenta', null, null, []); ck.hi('GeneraIntereses', [find(GI,'double aplicarInteres(int mes);')]); ck.show('Cuenta');
+    javacError('MiniBanco.java', num, '        '+txt, 'cannot find symbol', 8+('cartera['+k+']').length, ['  symbol:   method aplicarInteres(int)','  location: class Cuenta']);
+    explain('Experimento: el tipo de la variable manda al compilar',
+      ['<code>'+txt+'</code> no compila (línea '+num+', en rojo): <b>cannot find symbol</b>, método <code>aplicarInteres(int)</code>, ubicación <b>class Cuenta</b>.',
+       'Aunque ahí haya un objeto CuentaAhorro, el compilador solo mira el <b>tipo de la variable</b> (<b>tipo estático</b>): <code>cartera</code> es un arreglo de Cuenta, y Cuenta no tiene <code>aplicarInteres</code>. La JVM conoce el tipo real, pero eso es <b>en ejecución</b>; javac nunca lo sabe. Es la diferencia entre <b>tipo estático</b> (declarado) y <b>tipo dinámico</b> (real).',
+       'Solución: preguntar con <code>instanceof</code> y hacer cast (botón "instanceof + aplicarInteres()"), o declarar la variable como <code>CuentaAhorro</code>.'],
+      ['Tipo estático vs dinámico','Error de compilación','javac','Cast']);
+    render();
+  };
+
+  $('f5Demo').onclick = () => {
+    const spec = [['Cuenta','Rick',0],['CuentaAhorro','Ana',0.02],['CuentaAhorro','Luis',0.02],['CuentaCheques','Sofía',500]];
+    const lines = [];
+    spec.forEach(([tp,t,p])=>{ const {o, line} = crear(tp,t,p); lines.push(line); });
+    const ops = [[0,'d',300,1],[1,'d',2000,1],[2,'d',400,1],[3,'d',200,1],[3,'r',100,2],[3,'r',250,2],[3,'r',900,3]];
+    lines.push('');
+    ops.forEach(([k,tp,mo,mm])=>{
+      lines.push('cartera['+k+'].'+(tp==='d'?'depositar':'retirar')+'('+jDouble(mo)+', '+mm+');');
+      if(tp==='d') aplicaDep(slots[k], mo); else aplicaRet(slots[k], mo);
+    });
+    ck.add(lines); ck.clear(); ck.hot = [];
+    ck.hi('Cuenta', U.c2, U.attrs); ck.hi('CuentaAhorro', A.ctor); ck.hi('CuentaCheques', C.ctor.concat([C.ret, C.sob]), []); ck.show('CuentaCheques');
+    flash = {o:null, f:[], slot:null};
+    explain('Cartera de ejemplo armada',
+      ['Se crearon cuatro objetos de tres clases y se les hicieron movimientos. Sofía (cheques) quedó con saldo <b>'+jDouble(slots[3].saldo)+'</b>: el retiro de 250 pasó por sobregiro y el de 900 fue rechazado (mira la consola).',
+       'Ahora pulsa <b>Recorrer la cartera</b> para ver el polimorfismo: Rick = 5, Ana = 0, Luis = 5, Sofía = 20. Cada clase aplica su regla.'],
+      ['Arreglo de objetos','Herencia','Sobregiro']);
+    render();
+  };
+
+  $('f5MesSel').innerHTML = NOM.map((m,i)=>'<option value="'+(i+1)+'">'+(i+1)+' · '+m+'</option>').join('');
+  $('f5MesSel').value = '3';
+  $('f5Reset').onclick = reset;
+  $('f5Sel').onchange = () => render();
+  return {
+    tabs:['MiniBanco.java · lo que tus clics van escribiendo','Cuenta.java · la superclase'],
+    refnote:'Cada casilla de <b>cartera</b> es de tipo <b>Cuenta</b>, pero el objeto que apunta puede ser de una subclase. Los campos "heredados" y los "propios" viven en el mismo objeto. 🛡 = <b>protected</b>.',
+    memSub:'Cartera con tipos mezclados',
+    files:true,
+    start: reset
+  };
+  })();
+
+  /* =====================================================================
      Navegación entre fases
      ===================================================================== */
   const FASES = {
     1:{mod:F1, lbl:'Fase 1 · Clases, objetos y métodos'},
     2:{mod:F2, lbl:'Fase 2 · Construcción y alteración de objetos'},
     3:{mod:F3, lbl:'Fase 3 · Control de flujo y entrada por consola'},
-    4:{mod:F4, lbl:'Fase 4 · Arreglos'}
+    4:{mod:F4, lbl:'Fase 4 · Arreglos'},
+    5:{mod:F5, lbl:'Fase 5 · Herencia y polimorfismo'}
   };
   const ULTIMA = Math.max(...Object.keys(FASES).map(Number));
   let actual = 0;
